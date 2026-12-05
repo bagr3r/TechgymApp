@@ -12,11 +12,31 @@ const SPLIT_DAYS = {
   'ABCDE': ['A', 'B', 'C', 'D', 'E']
 };
 
+function inferSplitFromDivisions(divisions) {
+  const unique = [...new Set(divisions)].sort();
+  if (unique.includes('E')) return 'ABCDE';
+  if (unique.includes('D')) return 'ABCD';
+  if (unique.includes('C')) return 'ABC';
+  if (unique.includes('B')) return 'AB';
+  return 'Full body';
+}
+
 export function createWorkoutBuilder(state, callbacks) {
   /* ==========================================================================
-     BLOCO: REFERÊNCIAS DOM E ESTADO EM MEMÓRIA DO CONSTRUTOR
+     BLOCO: REFERÊNCIAS DOM E ESTADO DA LISTA / VISUALIZADOR / MODAL
      ========================================================================== */
-  const planStudentSelect = document.getElementById('plan-student');
+  const searchInput = document.getElementById('fichas-student-search');
+  const statusFilter = document.getElementById('filter-plan-status');
+  const monthFilter = document.getElementById('filter-plan-month');
+  const splitFilter = document.getElementById('filter-plan-split');
+  const studentsListEl = document.getElementById('fichas-students-list');
+  const previewPanelEl = document.getElementById('workout-preview-panel');
+
+  const builderModal = document.getElementById('workout-builder-modal');
+  const modalTitleEl = document.getElementById('modal-workout-title');
+  const modalPlanBadgeEl = document.getElementById('modal-workout-student-plan');
+  const closeBuilderModalBtn = document.getElementById('close-workout-modal-btn');
+
   const planSplitSelect = document.getElementById('plan-split-type');
   const saveTemplateBtn = document.getElementById('save-as-template-btn');
   const saveWorkoutBatchBtn = document.getElementById('save-workout-batch-btn');
@@ -31,36 +51,256 @@ export function createWorkoutBuilder(state, callbacks) {
   const divisionLabelInput = document.getElementById('day-division-label');
   const dayExercisesEditor = document.getElementById('day-exercises-editor');
 
+  let allPlansByStudent = {};
+  let selectedStudentId = null;
+  let editingStudentId = null;
+
   let currentStudentPlans = [];
   let originalStudentPlans = [];
   let deletedPlanIds = [];
   let allTemplates = [];
   let activeSplitType = 'ABC';
   let activeDay = 'A';
-  let lastSelectedStudentId = '';
   let catalogSearchTerm = '';
   let templatesSearchTerm = '';
 
   /* ==========================================================================
-     BLOCO: CONTROLE DE ALTERAÇÕES NÃO SALVAS E SNAPSHOT ORIGINAL
+     BLOCO: INDEXAÇÃO DE FICHAS POR ALUNO E RENDERIZAÇÃO DA LISTA PRIORIZADA
      ========================================================================== */
-  function getSelectedStudentName() {
-    const opt = planStudentSelect?.selectedOptions?.[0];
-    return opt && opt.value ? opt.textContent.trim() : 'Aluno';
+  async function reloadAllPlansIndex() {
+    const { data, error } = await supabase
+      .from('workout_plans')
+      .select(`
+        id, student_id, exercise_id, division, division_label, sets, reps, rest_seconds, notes, created_at,
+        exercises ( name, machine_number, muscle_group, equipment_notes )
+      `);
+
+    if (error) return;
+
+    const map = {};
+    (data || []).forEach(row => {
+      if (!map[row.student_id]) {
+        map[row.student_id] = {
+          items: [],
+          earliestCreatedAt: row.created_at || null,
+          divisions: []
+        };
+      }
+      map[row.student_id].items.push(row);
+      map[row.student_id].divisions.push(row.division);
+      if (row.created_at && (!map[row.student_id].earliestCreatedAt || row.created_at < map[row.student_id].earliestCreatedAt)) {
+        map[row.student_id].earliestCreatedAt = row.created_at;
+      }
+    });
+
+    Object.values(map).forEach(entry => {
+      entry.splitType = inferSplitFromDivisions(entry.divisions);
+    });
+
+    allPlansByStudent = map;
+    renderStudentsDirectory();
+    if (selectedStudentId) renderStudentPreview(selectedStudentId);
   }
 
-  function setUnsavedState(isDirty) {
-    state.hasUnsavedPlanChanges = isDirty;
+  function renderStudentsDirectory() {
+    if (!studentsListEl) return;
 
-    if (cancelWorkoutBatchBtn) {
-      cancelWorkoutBatchBtn.style.display = isDirty ? 'inline-flex' : 'none';
+    const nameTerm = (searchInput?.value || '').trim().toLowerCase();
+    const statusVal = statusFilter?.value || 'all';
+    const monthVal = monthFilter?.value || 'all';
+    const splitVal = splitFilter?.value || 'all';
+
+    const enriched = state.allStudents.map(st => {
+      const planInfo = allPlansByStudent[st.id];
+      const hasPlan = Boolean(planInfo && planInfo.items.length > 0);
+      const createdAt = planInfo?.earliestCreatedAt ? new Date(planInfo.earliestCreatedAt) : null;
+      const monthStr = createdAt ? String(createdAt.getMonth() + 1).padStart(2, '0') : null;
+      return {
+        ...st,
+        hasPlan,
+        planInfo,
+        createdAt,
+        monthStr
+      };
+    });
+
+    const filtered = enriched.filter(st => {
+      if (nameTerm && !(st.full_name || '').toLowerCase().includes(nameTerm)) return false;
+      if (statusVal === 'pending' && st.hasPlan) return false;
+      if (statusVal === 'has_plan' && !st.hasPlan) return false;
+      if (monthVal !== 'all' && (!st.hasPlan || st.monthStr !== monthVal)) return false;
+      if (splitVal !== 'all' && (!st.hasPlan || st.planInfo.splitType !== splitVal)) return false;
+      return true;
+    });
+
+    // Prioriza "Aguardando ficha" no topo, depois "Tem ficha" em ordem alfabética
+    filtered.sort((a, b) => {
+      if (a.hasPlan !== b.hasPlan) return a.hasPlan ? 1 : -1;
+      return (a.full_name || '').localeCompare(b.full_name || '', 'pt-BR');
+    });
+
+    if (!filtered.length) {
+      studentsListEl.innerHTML = '<div class="empty-state">Nenhum aluno encontrado com os filtros selecionados.</div>';
+      return;
     }
 
+    studentsListEl.innerHTML = filtered.map(st => {
+      const isSelected = String(st.id) === String(selectedStudentId);
+      let statusHtml = '';
+
+      if (st.hasPlan) {
+        const refDate = st.createdAt || new Date();
+        const diffDays = Math.max(0, Math.floor((Date.now() - refDate.getTime()) / (1000 * 60 * 60 * 24)));
+        const exactDate = refDate.toLocaleDateString('pt-BR');
+        const ageText = diffDays === 0 ? 'Criada hoje' : `Há ${diffDays} ${diffDays === 1 ? 'dia' : 'dias'}`;
+
+        statusHtml = `
+          <span class="status-pill-active">Tem ficha</span>
+          <span class="plan-days-age" title="Data exata de criação: ${exactDate}">${ageText}</span>
+          <span class="badge">${escapeHtml(st.planInfo.splitType)}</span>
+        `;
+      } else {
+        statusHtml = `<span class="status-pill-pending">Aguardando ficha</span>`;
+      }
+
+      return `
+        <div class="student-plan-card ${isSelected ? 'selected' : ''}" data-select-student="${st.id}">
+          <div class="student-plan-card-info">
+            <strong>${escapeHtml(st.full_name)}</strong>
+            <div class="student-plan-meta">
+              ${statusHtml}
+            </div>
+          </div>
+          <button type="button" class="btn-sm ${st.hasPlan ? 'btn-dark' : 'btn-primary'}" data-open-modal-student="${st.id}">
+            ${st.hasPlan ? 'Editar Ficha' : 'Montar Ficha'}
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  /* ==========================================================================
+     BLOCO: PAINEL DIREITO DE VISUALIZAÇÃO DA FICHA DO ALUNO SELECIONADO
+     ========================================================================== */
+  function renderStudentPreview(studentId) {
+    if (!previewPanelEl) return;
+    const student = state.allStudents.find(s => String(s.id) === String(studentId));
+    if (!student) {
+      previewPanelEl.innerHTML = '<div class="empty-state" style="padding: 48px 20px;">Selecione um aluno na lista ao lado para visualizar a ficha de treino.</div>';
+      return;
+    }
+
+    const planInfo = allPlansByStudent[student.id];
+    const hasPlan = Boolean(planInfo && planInfo.items.length > 0);
+
+    if (!hasPlan) {
+      previewPanelEl.innerHTML = `
+        <div class="viewer-header">
+          <div>
+            <h3 style="font-size:1.1rem; font-weight:900;">${escapeHtml(student.full_name)}</h3>
+            <span class="status-pill-pending" style="display:inline-block; margin-top:6px;">Aguardando ficha</span>
+          </div>
+        </div>
+        <div class="empty-state" style="padding: 36px 16px;">
+          Nenhuma ficha de treino cadastrada para este aluno ainda.<br><br>
+          <button type="button" class="btn-primary btn-sm" id="preview-mount-btn">
+            Montar Ficha Agora
+          </button>
+        </div>
+      `;
+      document.getElementById('preview-mount-btn')?.addEventListener('click', () => openBuilderModal(student.id));
+      return;
+    }
+
+    const groupedByDay = {};
+    planInfo.items.forEach(item => {
+      if (!groupedByDay[item.division]) groupedByDay[item.division] = [];
+      groupedByDay[item.division].push(item);
+    });
+
+    const days = Object.keys(groupedByDay).sort();
+
+    previewPanelEl.innerHTML = `
+      <div class="viewer-header">
+        <div>
+          <h3 style="font-size:1.1rem; font-weight:900;">${escapeHtml(student.full_name)}</h3>
+          <span style="font-size:0.78rem; color:var(--text-secondary); font-weight:700;">
+            Divisão ${escapeHtml(planInfo.splitType)} • ${planInfo.items.length} exercícios
+          </span>
+        </div>
+        <button type="button" class="btn-dark btn-sm" id="preview-edit-btn">Editar Ficha</button>
+      </div>
+
+      ${days.map(day => {
+        const list = groupedByDay[day];
+        const customLabel = list.find(i => i.division_label)?.division_label;
+        const headerTitle = customLabel ? `Treino ${day} — ${customLabel}` : `Treino ${day}`;
+        return `
+          <div class="viewer-day-block">
+            <div class="viewer-day-title">${escapeHtml(headerTitle)}</div>
+            ${list.map(it => {
+              const ex = Array.isArray(it.exercises) ? it.exercises[0] : it.exercises;
+              return `
+                <div class="viewer-ex-item">
+                  <div>
+                    <strong>#${escapeHtml(ex?.machine_number || '—')} ${escapeHtml(ex?.name || 'Exercício')}</strong>
+                    ${it.notes ? `<div style="font-size:0.74rem; color:var(--text-secondary);">Obs: ${escapeHtml(it.notes)}</div>` : ''}
+                  </div>
+                  <span class="badge">${it.sets}x${escapeHtml(it.reps)} • ${it.rest_seconds || 60}s</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }).join('')}
+    `;
+
+    document.getElementById('preview-edit-btn')?.addEventListener('click', () => openBuilderModal(student.id));
+  }
+
+  /* ==========================================================================
+     BLOCO: ABERTURA E FECHAMENTO DO MODAL DE MONTAGEM / EDIÇÃO DE FICHA
+     ========================================================================== */
+  async function openBuilderModal(studentId) {
+    const student = state.allStudents.find(s => String(s.id) === String(studentId));
+    if (!student || !builderModal) return;
+
+    selectedStudentId = student.id;
+    editingStudentId = student.id;
+    renderStudentsDirectory();
+    renderStudentPreview(student.id);
+
+    if (modalTitleEl) modalTitleEl.textContent = `Ficha de Treino — ${student.full_name}`;
+    if (modalPlanBadgeEl) modalPlanBadgeEl.textContent = student.plan_type || 'Mensal';
+
+    builderModal.style.display = 'flex';
+    await loadStudentPlansIntoModal(student.id);
+  }
+
+  async function closeBuilderModal() {
+    if (state.hasUnsavedPlanChanges) {
+      const discard = await showConfirmDialog(
+        'Alterações Não Salvas!',
+        'Você modificou a ficha de treino e ainda não clicou em "Salvar Ficha". Deseja descartar as alterações e fechar?'
+      );
+      if (!discard) return;
+      restoreFromOriginalSnapshot();
+    }
+    editingStudentId = null;
+    if (builderModal) builderModal.style.display = 'none';
+  }
+
+  closeBuilderModalBtn?.addEventListener('click', closeBuilderModal);
+
+  /* ==========================================================================
+     BLOCO: CONTROLE DE ALTERAÇÕES EM MEMÓRIA E SALVAMENTO EM LOTE NO MODAL
+     ========================================================================== */
+  function setUnsavedState(isDirty) {
+    state.hasUnsavedPlanChanges = isDirty;
+    if (cancelWorkoutBatchBtn) cancelWorkoutBatchBtn.style.display = isDirty ? 'inline-flex' : 'none';
     if (!saveWorkoutBatchBtn) return;
 
-    const hasStudent = Boolean(planStudentSelect?.value);
-    saveWorkoutBatchBtn.disabled = !hasStudent || !isDirty;
-
+    saveWorkoutBatchBtn.disabled = !editingStudentId || !isDirty;
     if (isDirty) {
       saveWorkoutBatchBtn.classList.add('has-changes');
       saveWorkoutBatchBtn.textContent = 'Salvar Ficha *';
@@ -78,9 +318,6 @@ export function createWorkoutBuilder(state, callbacks) {
     renderDayEditor();
   }
 
-  /* ==========================================================================
-     BLOCO: RENDERIZAÇÃO DAS ABAS DO DIA, GRUPAMENTO E EDITOR DE EXERCÍCIOS
-     ========================================================================== */
   function getActiveDivisionLabel() {
     const existing = currentStudentPlans.find(p => p.division === activeDay && p.division_label);
     return existing ? existing.division_label : '';
@@ -88,10 +325,6 @@ export function createWorkoutBuilder(state, callbacks) {
 
   function syncDivisionLabelBar() {
     if (!divisionLabelBar || !divisionLabelTitle || !divisionLabelInput) return;
-    if (!planStudentSelect?.value) {
-      divisionLabelBar.style.display = 'none';
-      return;
-    }
     divisionLabelBar.style.display = 'flex';
     const dayTitle = activeSplitType === 'Full body' ? 'Treino Único' : `Treino ${activeDay}`;
     divisionLabelTitle.textContent = `Grupamento do ${dayTitle}:`;
@@ -130,11 +363,6 @@ export function createWorkoutBuilder(state, callbacks) {
 
   function renderDayEditor() {
     if (!dayExercisesEditor) return;
-    if (!planStudentSelect?.value) {
-      dayExercisesEditor.innerHTML = '<div class="empty-state">Selecione um aluno acima para começar a montar a ficha.</div>';
-      return;
-    }
-
     const dayItems = currentStudentPlans.filter(item => item.division === activeDay);
     if (!dayItems.length) {
       dayExercisesEditor.innerHTML = `
@@ -179,9 +407,6 @@ export function createWorkoutBuilder(state, callbacks) {
     }).join('');
   }
 
-  /* ==========================================================================
-     BLOCO: BIBLIOTECA LATERAL (BUSCA DE APARELHOS E MODELOS PRONTOS)
-     ========================================================================== */
   function renderCatalogList() {
     if (!catalogItemsList) return;
     const term = catalogSearchTerm.trim();
@@ -197,14 +422,15 @@ export function createWorkoutBuilder(state, callbacks) {
 
     if (!filtered.length) {
       catalogItemsList.innerHTML = `
-        <div class="empty-state" style="padding: 20px 12px;">
-          Nenhum aparelho encontrado para <strong>"${escapeHtml(term)}"</strong>.<br><br>
+        <div class="empty-state" style="padding: 16px 10px;">
+          Nenhum aparelho para <strong>"${escapeHtml(term)}"</strong>.<br><br>
           <button type="button" class="btn-primary btn-sm" style="width:100%;" id="quick-create-ex-btn">
             + Cadastrar "${escapeHtml(term)}"
           </button>
         </div>`;
-      document.getElementById('quick-create-ex-btn')?.addEventListener('click', () => {
-        callbacks.onQuickCreateExercise(term);
+      document.getElementById('quick-create-ex-btn')?.addEventListener('click', async () => {
+        await closeBuilderModal();
+        if (!state.hasUnsavedPlanChanges) callbacks.onQuickCreateExercise(term);
       });
       return;
     }
@@ -236,8 +462,7 @@ export function createWorkoutBuilder(state, callbacks) {
     const filtered = base.filter(tpl =>
       !term ||
       (tpl.name || '').toLowerCase().includes(term) ||
-      (tpl.split_type || '').toLowerCase().includes(term) ||
-      (tpl.description || '').toLowerCase().includes(term)
+      (tpl.split_type || '').toLowerCase().includes(term)
     );
 
     if (!filtered.length) {
@@ -251,9 +476,8 @@ export function createWorkoutBuilder(state, callbacks) {
           <strong>${escapeHtml(tpl.name)}</strong>
           <span class="badge badge-red">${escapeHtml(tpl.split_type)}</span>
         </div>
-        <p>${escapeHtml(tpl.description || 'Modelo padrão da Techgym')}</p>
-        <button type="button" class="btn-dark btn-sm" style="width:100%;" data-apply-tpl="${tpl.id}" data-split="${tpl.split_type}">
-          Importar para o Aluno
+        <button type="button" class="btn-dark btn-sm" style="width:100%; margin-top:6px;" data-apply-tpl="${tpl.id}" data-split="${tpl.split_type}">
+          Importar Modelo
         </button>
       </div>
     `).join('');
@@ -263,10 +487,7 @@ export function createWorkoutBuilder(state, callbacks) {
     });
   }
 
-  /* ==========================================================================
-     BLOCO: MANIPULAÇÃO EM MEMÓRIA (CARREGAR, ADICIONAR, IMPORTAR E REMOVER)
-     ========================================================================== */
-  async function loadStudentPlans(studentId) {
+  async function loadStudentPlansIntoModal(studentId) {
     if (dayExercisesEditor) {
       dayExercisesEditor.innerHTML = '<div class="empty-state">Carregando exercícios...</div>';
     }
@@ -274,33 +495,32 @@ export function createWorkoutBuilder(state, callbacks) {
     const { data, error } = await supabase
       .from('workout_plans')
       .select(`
-        id, exercise_id, division, division_label, sets, reps, rest_seconds, notes,
+        id, exercise_id, division, division_label, sets, reps, rest_seconds, notes, created_at,
         exercises ( name, machine_number, muscle_group, equipment_notes )
       `)
       .eq('student_id', studentId);
 
     if (error) {
-      if (dayExercisesEditor) {
-        dayExercisesEditor.innerHTML = `<div class="empty-state">Erro ao carregar: ${escapeHtml(error.message)}</div>`;
-      }
+      if (dayExercisesEditor) dayExercisesEditor.innerHTML = `<div class="empty-state">Erro: ${escapeHtml(error.message)}</div>`;
       return;
     }
 
     currentStudentPlans = (data || []).map(item => ({ ...item, isNew: false }));
     originalStudentPlans = JSON.parse(JSON.stringify(currentStudentPlans));
     deletedPlanIds = [];
+
+    if (currentStudentPlans.length > 0) {
+      activeSplitType = inferSplitFromDivisions(currentStudentPlans.map(p => p.division));
+      if (planSplitSelect) planSplitSelect.value = activeSplitType;
+    }
+    activeDay = 'A';
     setUnsavedState(false);
     renderDayTabs();
     renderDayEditor();
   }
 
   function stageAddExercise(exerciseId) {
-    const studentId = planStudentSelect?.value;
-    if (!studentId) {
-      showToast('Selecione um aluno', 'Escolha o aluno no topo antes de adicionar exercícios.', 'error');
-      return;
-    }
-
+    if (!editingStudentId) return;
     const ex = state.allExercises.find(item => String(item.id) === String(exerciseId));
     if (!ex) return;
 
@@ -310,7 +530,7 @@ export function createWorkoutBuilder(state, callbacks) {
     currentStudentPlans.push({
       id: tempId,
       isNew: true,
-      student_id: studentId,
+      student_id: editingStudentId,
       exercise_id: ex.id,
       division: activeDay,
       division_label: currentLabel,
@@ -332,16 +552,12 @@ export function createWorkoutBuilder(state, callbacks) {
   }
 
   async function stageTemplateToStudent(templateId, splitType) {
-    const studentId = planStudentSelect?.value;
-    if (!studentId) {
-      showToast('Selecione um aluno', 'Escolha o aluno antes de importar um modelo.', 'error');
-      return;
-    }
+    if (!editingStudentId) return;
 
     if (currentStudentPlans.length > 0) {
       const ok = await showConfirmDialog(
         'Substituir Ficha Atual?',
-        'Este aluno já possui exercícios. Deseja substituir em memória pelo modelo (só será gravado ao clicar em Salvar Ficha)?'
+        'Deseja substituir os exercícios atuais pelo modelo selecionado (será gravado ao clicar em Salvar Ficha)?'
       );
       if (!ok) return;
       originalStudentPlans.forEach(p => {
@@ -364,7 +580,7 @@ export function createWorkoutBuilder(state, callbacks) {
       return {
         id: `temp_tpl_${Date.now()}_${idx}`,
         isNew: true,
-        student_id: studentId,
+        student_id: editingStudentId,
         exercise_id: it.exercise_id,
         division: it.division,
         division_label: null,
@@ -390,8 +606,29 @@ export function createWorkoutBuilder(state, callbacks) {
   }
 
   /* ==========================================================================
-     BLOCO: EVENTOS DE EDIÇÃO, CANCELAR E SALVAR FICHA EM LOTE NO SUPABASE
+     BLOCO: LISTENERS DA LISTA, FILTROS E BOTÕES DO MODAL
      ========================================================================== */
+  studentsListEl?.addEventListener('click', (e) => {
+    const openBtn = e.target.closest('[data-open-modal-student]');
+    if (openBtn) {
+      e.stopPropagation();
+      openBuilderModal(openBtn.dataset.openModalStudent);
+      return;
+    }
+
+    const card = e.target.closest('[data-select-student]');
+    if (card) {
+      selectedStudentId = card.dataset.selectStudent;
+      renderStudentsDirectory();
+      renderStudentPreview(selectedStudentId);
+    }
+  });
+
+  [searchInput, statusFilter, monthFilter, splitFilter].forEach(el => {
+    el?.addEventListener('input', renderStudentsDirectory);
+    el?.addEventListener('change', renderStudentsDirectory);
+  });
+
   dayExercisesEditor?.addEventListener('input', (e) => {
     const row = e.target.closest('.plan-edit-row');
     const field = e.target.dataset.field;
@@ -429,25 +666,21 @@ export function createWorkoutBuilder(state, callbacks) {
   cancelWorkoutBatchBtn?.addEventListener('click', async () => {
     const ok = await showConfirmDialog(
       'Cancelar Alterações?',
-      'Deseja descartar todos os exercícios adicionados e edições feitas desde o último salvamento?'
+      'Deseja descartar todas as alterações não salvas desta ficha?'
     );
     if (!ok) return;
-
     restoreFromOriginalSnapshot();
-    showToast('Alterações Canceladas', 'A ficha voltou ao último estado salvo.', 'success');
+    showToast('Alterações Canceladas', 'A ficha voltou ao estado salvo.', 'success');
   });
 
   saveWorkoutBatchBtn?.addEventListener('click', async () => {
-    const studentId = planStudentSelect?.value;
-    if (!studentId) {
-      showToast('Selecione um aluno', 'Escolha o aluno antes de salvar a ficha.', 'error');
-      return;
-    }
+    if (!editingStudentId) return;
 
     saveWorkoutBatchBtn.disabled = true;
     saveWorkoutBatchBtn.textContent = 'Salvando...';
 
-    const studentName = getSelectedStudentName();
+    const student = state.allStudents.find(s => String(s.id) === String(editingStudentId));
+    const studentName = student?.full_name || 'Aluno';
     const logsToRecord = [];
 
     try {
@@ -457,6 +690,7 @@ export function createWorkoutBuilder(state, callbacks) {
           const ex = Array.isArray(oldItem?.exercises) ? oldItem.exercises[0] : oldItem?.exercises;
           if (oldItem) {
             logsToRecord.push({
+              actionType: 'Exclusão',
               where: `Ficha: ${studentName} (Treino ${oldItem.division})`,
               what: `Exercício removido: ${ex?.name || 'Aparelho'}`,
               before: `${oldItem.sets}x${oldItem.reps}`,
@@ -465,34 +699,32 @@ export function createWorkoutBuilder(state, callbacks) {
           }
         });
 
-        const { error: delErr } = await supabase
-          .from('workout_plans')
-          .delete()
-          .in('id', deletedPlanIds);
+        const { error: delErr } = await supabase.from('workout_plans').delete().in('id', deletedPlanIds);
         if (delErr) throw delErr;
       }
 
       const newItems = currentStudentPlans.filter(p => p.isNew);
       if (newItems.length > 0) {
+        const preservedCreatedAt = originalStudentPlans[0]?.created_at || new Date().toISOString();
         const insertPayload = newItems.map(item => ({
-          student_id: studentId,
+          student_id: editingStudentId,
           exercise_id: item.exercise_id,
           division: item.division,
           division_label: item.division_label || null,
           sets: item.sets,
           reps: item.reps,
           rest_seconds: item.rest_seconds,
-          notes: item.notes
+          notes: item.notes,
+          created_at: preservedCreatedAt
         }));
 
-        const { error: insErr } = await supabase
-          .from('workout_plans')
-          .insert(insertPayload);
+        const { error: insErr } = await supabase.from('workout_plans').insert(insertPayload);
         if (insErr) throw insErr;
 
         newItems.forEach(item => {
           const ex = Array.isArray(item.exercises) ? item.exercises[0] : item.exercises;
           logsToRecord.push({
+            actionType: 'Adição',
             where: `Ficha: ${studentName} (Treino ${item.division})`,
             what: `Novo exercício: ${ex?.name || 'Aparelho'}`,
             before: 'Não constava',
@@ -518,6 +750,7 @@ export function createWorkoutBuilder(state, callbacks) {
 
           if (changed) {
             logsToRecord.push({
+              actionType: 'Alteração',
               where: `Ficha: ${studentName} (Treino ${item.division})`,
               what: `Editado: ${ex?.name || 'Exercício'}`,
               before: `${orig.sets}x${orig.reps} (${orig.rest_seconds}s)`,
@@ -546,8 +779,12 @@ export function createWorkoutBuilder(state, callbacks) {
         if (updErr) throw updErr;
       }
 
-      logsToRecord.forEach(entry => recordAuditLog(entry));
-      await loadStudentPlans(studentId);
+      for (const entry of logsToRecord) {
+        await recordAuditLog(entry);
+      }
+
+      await loadStudentPlansIntoModal(editingStudentId);
+      await reloadAllPlansIndex();
       await callbacks.onPlansMutated();
       showToast('Ficha Salva!', 'Todas as alterações foram gravadas no banco.', 'success');
     } catch (err) {
@@ -557,9 +794,6 @@ export function createWorkoutBuilder(state, callbacks) {
     }
   });
 
-  /* ==========================================================================
-     BLOCO: LISTENERS DE CONTEXTO (ALUNO, DIVISÃO, GRUPAMENTO E MODELOS)
-     ========================================================================== */
   divisionLabelInput?.addEventListener('input', () => {
     const newLabel = divisionLabelInput.value.trim() || null;
     currentStudentPlans
@@ -587,37 +821,9 @@ export function createWorkoutBuilder(state, callbacks) {
     renderTemplatesList();
   });
 
-  planStudentSelect?.addEventListener('change', async () => {
-    const newId = planStudentSelect.value;
-    if (state.hasUnsavedPlanChanges) {
-      const discard = await showConfirmDialog(
-        'Alterações Não Salvas',
-        'Você adicionou ou editou exercícios nesta ficha e ainda não clicou em "Salvar Ficha". Deseja descartar essas alterações?'
-      );
-      if (!discard) {
-        planStudentSelect.value = lastSelectedStudentId;
-        return;
-      }
-    }
-
-    lastSelectedStudentId = newId;
-    setUnsavedState(false);
-
-    if (!newId) {
-      currentStudentPlans = [];
-      originalStudentPlans = [];
-      deletedPlanIds = [];
-      renderDayTabs();
-      renderDayEditor();
-      return;
-    }
-    await loadStudentPlans(newId);
-  });
-
   saveTemplateBtn?.addEventListener('click', async () => {
-    const studentId = planStudentSelect?.value;
-    if (!studentId || !currentStudentPlans.length) {
-      showToast('Ficha Vazia', 'Selecione um aluno com exercícios para salvar como modelo.', 'error');
+    if (!editingStudentId || !currentStudentPlans.length) {
+      showToast('Ficha Vazia', 'Adicione exercícios antes de salvar como modelo.', 'error');
       return;
     }
     if (state.hasUnsavedPlanChanges) {
@@ -655,7 +861,8 @@ export function createWorkoutBuilder(state, callbacks) {
       }))
     );
 
-    recordAuditLog({
+    await recordAuditLog({
+      actionType: 'Adição',
       where: 'Biblioteca de Modelos',
       what: `Novo modelo padrão criado (${activeSplitType})`,
       before: 'Não existia',
@@ -677,32 +884,22 @@ export function createWorkoutBuilder(state, callbacks) {
     }
   }
 
-  renderDayTabs();
-
   return {
     loadTemplates,
     renderCatalogList,
+    reloadAllPlansIndex,
     openForStudent: async (studentId) => {
-      if (planStudentSelect) {
-        planStudentSelect.value = studentId;
-        lastSelectedStudentId = studentId;
-      }
-      await loadStudentPlans(studentId);
+      await openBuilderModal(studentId);
     },
     discardUnsavedChanges: () => {
       restoreFromOriginalSnapshot();
     },
     clearIfDeletedStudent: (studentId) => {
-      if (planStudentSelect?.value === studentId) {
-        planStudentSelect.value = '';
-        lastSelectedStudentId = '';
-        currentStudentPlans = [];
-        originalStudentPlans = [];
-        deletedPlanIds = [];
-        setUnsavedState(false);
-        renderDayTabs();
-        renderDayEditor();
+      if (String(selectedStudentId) === String(studentId)) {
+        selectedStudentId = null;
+        renderStudentPreview(null);
       }
+      reloadAllPlansIndex();
     }
   };
 }

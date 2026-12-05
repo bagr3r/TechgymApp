@@ -1,7 +1,7 @@
 /* ==========================================================================
    BLOCO: VERSÃO DO CACHE E ASSETS ESSENCIAIS DO PWA
    ========================================================================== */
-const CACHE_NAME = 'techgym-network-first-v17';
+const CACHE_NAME = 'techgym-network-first-v18';
 
 const CORE_ASSETS = [
   './',

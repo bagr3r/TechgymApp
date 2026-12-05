@@ -140,23 +140,33 @@ export function isValidYoutubeUrl(url) {
 }
 
 /* ==========================================================================
-   BLOCO: HISTÓRICO DE AUDITORIA NO CABEÇALHO (ANTES -> DEPOIS)
+   BLOCO: HISTÓRICO DE AUDITORIA PERSISTENTE (AÇÃO, DESCRIÇÃO, DATA, HORA E ADMIN)
    ========================================================================== */
-const sessionAuditLogs = [];
+import { supabase } from '../config.js';
 
-export function initAuditLogUI() {
+let currentAdminName = 'Administrador';
+let auditLogsCache = [];
+
+export function setCurrentAdminName(name) {
+  if (name && name.trim()) currentAdminName = name.trim();
+}
+
+export async function initAuditLogUI() {
   const toggleBtn = document.getElementById('audit-log-toggle');
   const popover = document.getElementById('audit-log-popover');
   const clearBtn = document.getElementById('audit-log-clear');
 
-  toggleBtn?.addEventListener('click', (e) => {
+  toggleBtn?.addEventListener('click', async (e) => {
     e.stopPropagation();
     if (!popover) return;
-    popover.style.display = popover.style.display === 'none' ? 'block' : 'none';
+    const isOpening = popover.style.display === 'none';
+    popover.style.display = isOpening ? 'block' : 'none';
+    if (isOpening) await loadAuditLogsFromDB();
   });
 
-  clearBtn?.addEventListener('click', () => {
-    sessionAuditLogs.length = 0;
+  clearBtn?.addEventListener('click', async () => {
+    await supabase.from('admin_audit_logs').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    auditLogsCache = [];
     renderAuditLogs();
   });
 
@@ -165,41 +175,83 @@ export function initAuditLogUI() {
       popover.style.display = 'none';
     }
   });
+
+  await loadAuditLogsFromDB();
 }
 
-export function recordAuditLog({ where, what, before, after }) {
-  const now = new Date();
-  const time = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+export async function loadAuditLogsFromDB() {
+  const { data, error } = await supabase
+    .from('admin_audit_logs')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(40);
 
-  sessionAuditLogs.unshift({ where, what, before, after, time });
-  if (sessionAuditLogs.length > 30) sessionAuditLogs.pop();
+  if (!error && data) {
+    auditLogsCache = data;
+    renderAuditLogs();
+  }
+}
 
+export async function recordAuditLog({ actionType, where, what, before, after }) {
+  const resolvedAction = actionType || (
+    after === 'Removido' ? 'Exclusão' : (before === 'Não existia' || before === 'Não cadastrado' || before === 'Não constava' ? 'Adição' : 'Alteração')
+  );
+
+  const entry = {
+    action_type: resolvedAction,
+    where_label: where,
+    description: what,
+    before_val: before || null,
+    after_val: after || null,
+    admin_name: currentAdminName,
+    created_at: new Date().toISOString()
+  };
+
+  auditLogsCache.unshift(entry);
+  if (auditLogsCache.length > 40) auditLogsCache.pop();
   renderAuditLogs();
+
+  await supabase.from('admin_audit_logs').insert([entry]);
 }
 
 function renderAuditLogs() {
   const countEl = document.getElementById('audit-log-count');
   const listEl = document.getElementById('audit-log-list');
-  if (countEl) countEl.textContent = String(sessionAuditLogs.length);
+  if (countEl) countEl.textContent = String(auditLogsCache.length);
   if (!listEl) return;
 
-  if (!sessionAuditLogs.length) {
-    listEl.innerHTML = '<div class="empty-state" style="padding: 18px 10px;">Nenhuma alteração registrada nesta sessão.</div>';
+  if (!auditLogsCache.length) {
+    listEl.innerHTML = '<div class="empty-state" style="padding: 18px 10px;">Nenhuma atividade administrativa registrada.</div>';
     return;
   }
 
-  listEl.innerHTML = sessionAuditLogs.map(entry => `
-    <div class="audit-entry">
-      <div class="audit-entry-top">
-        <span class="audit-entry-where">${escapeHtml(entry.where)}</span>
-        <span class="audit-entry-time">${escapeHtml(entry.time)}</span>
+  listEl.innerHTML = auditLogsCache.map(entry => {
+    const dt = entry.created_at ? new Date(entry.created_at) : new Date();
+    const dateStr = dt.toLocaleDateString('pt-BR');
+    const timeStr = dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const badgeClass = entry.action_type === 'Exclusão'
+      ? 'badge-red'
+      : (entry.action_type === 'Adição' ? 'badge-dark' : 'badge');
+
+    return `
+      <div class="audit-entry">
+        <div class="audit-entry-top">
+          <span class="badge ${badgeClass}">${escapeHtml(entry.action_type || 'Alteração')}</span>
+          <span class="audit-entry-time">${dateStr} às ${timeStr}</span>
+        </div>
+        <div class="audit-entry-where" style="margin-top:4px;">${escapeHtml(entry.where_label || '')}</div>
+        <div class="audit-entry-what">${escapeHtml(entry.description || '')}</div>
+        ${(entry.before_val || entry.after_val) ? `
+          <div class="audit-diff-row">
+            <span class="audit-before">${escapeHtml(entry.before_val || 'Vazio')}</span>
+            <span>→</span>
+            <span class="audit-after">${escapeHtml(entry.after_val || 'Removido')}</span>
+          </div>
+        ` : ''}
+        <div style="margin-top:6px; font-size:0.71rem; color:var(--text-secondary); font-weight:700;">
+          Admin: ${escapeHtml(entry.admin_name || currentAdminName)}
+        </div>
       </div>
-      <div class="audit-entry-what">${escapeHtml(entry.what)}</div>
-      <div class="audit-diff-row">
-        <span class="audit-before">${escapeHtml(entry.before || 'Vazio')}</span>
-        <span>→</span>
-        <span class="audit-after">${escapeHtml(entry.after || 'Removido')}</span>
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }

@@ -20,6 +20,7 @@ export function createStudentsManager(state, callbacks) {
 
   let lastCheckinMap = {};
   let searchTerm = '';
+  let usernameManuallyEdited = false;
 
   window.closeStudentModal = () => {
     if (editStudentModal) editStudentModal.style.display = 'none';
@@ -148,7 +149,8 @@ export function createStudentsManager(state, callbacks) {
         return;
       }
 
-      recordAuditLog({
+      await recordAuditLog({
+        actionType: 'Exclusão',
         where: 'Gestão de Alunos',
         what: `Aluno excluído: ${st.full_name}`,
         before: `${st.full_name} (${st.plan_type || 'Mensal'})`,
@@ -162,14 +164,34 @@ export function createStudentsManager(state, callbacks) {
   });
 
   /* ==========================================================================
-     BLOCO: FORMULÁRIOS DE CADASTRO E EDIÇÃO DE ALUNO
+     BLOCO: FORMULÁRIOS DE CADASTRO (AUTO-USUÁRIO) E EDIÇÃO DE ALUNO
      ========================================================================== */
-  studentCpfInput?.addEventListener('input', (e) => {
-    e.target.value = formatCpfMask(e.target.value);
+  document.getElementById('student-name')?.addEventListener('input', (e) => {
+    if (usernameManuallyEdited || !studentUsernameInput) return;
+    const parts = e.target.value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+
+    if (parts.length === 1) {
+      studentUsernameInput.value = sanitizeUsername(parts[0]);
+    } else if (parts.length >= 2) {
+      studentUsernameInput.value = sanitizeUsername(`${parts[0]}.${parts[parts.length - 1]}`);
+    } else {
+      studentUsernameInput.value = '';
+    }
   });
 
   studentUsernameInput?.addEventListener('input', (e) => {
+    usernameManuallyEdited = e.target.value.trim().length > 0;
     e.target.value = sanitizeUsername(e.target.value);
+  });
+
+  studentCpfInput?.addEventListener('input', (e) => {
+    e.target.value = formatCpfMask(e.target.value);
   });
 
   document.getElementById('edit-student-username')?.addEventListener('input', (e) => {
@@ -243,7 +265,8 @@ export function createStudentsManager(state, callbacks) {
       }]);
     }
 
-    recordAuditLog({
+    await recordAuditLog({
+      actionType: 'Adição',
       where: 'Gestão de Alunos',
       what: `Novo aluno matriculado`,
       before: 'Não cadastrado',
@@ -252,6 +275,7 @@ export function createStudentsManager(state, callbacks) {
 
     if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Cadastrar Aluno'; }
     studentForm.reset();
+    usernameManuallyEdited = false;
     showToast('Aluno Cadastrado!', `${fullName} (${planType}) cadastrado.`, 'success');
     await loadStudents();
   });
@@ -294,7 +318,8 @@ export function createStudentsManager(state, callbacks) {
     }
 
     if (prevStudent) {
-      recordAuditLog({
+      await recordAuditLog({
+        actionType: 'Alteração',
         where: 'Gestão de Alunos',
         what: `Dados do aluno editados`,
         before: `${prevStudent.full_name} (@${prevStudent.username || '—'} • ${prevStudent.plan_type || 'Mensal'})`,

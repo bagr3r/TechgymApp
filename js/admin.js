@@ -2,7 +2,10 @@
    BLOCO: IMPORTAÇÕES E ESTADO GLOBAL DO PAINEL ADMIN
    ========================================================================== */
 import { checkAuth, logout } from './auth.js';
-import { bindLiveErrorClearing, initAuditLogUI, showConfirmDialog, showToast } from './admin/ui.js';
+import {
+  bindLiveErrorClearing, initAuditLogUI, setCurrentAdminName,
+  showConfirmDialog, showToast
+} from './admin/ui.js';
 import { refreshDashboardMetrics } from './admin/dashboard.js';
 import { createWorkoutBuilder } from './admin/workoutBuilder.js';
 import { createStudentsManager } from './admin/students.js';
@@ -99,7 +102,10 @@ const workoutBuilder = createWorkoutBuilder(state, {
 });
 
 const studentsManager = createStudentsManager(state, {
-  onStudentsChanged: () => refreshDashboardMetrics(state.allStudents, openStudentWorkout),
+  onStudentsChanged: async () => {
+    await workoutBuilder.reloadAllPlansIndex();
+    await refreshDashboardMetrics(state.allStudents, openStudentWorkout);
+  },
   onOpenWorkout: openStudentWorkout,
   onStudentDeleted: (id) => workoutBuilder.clearIfDeletedStudent(id)
 });
@@ -109,9 +115,12 @@ const exercisesManager = createExercisesManager(state, {
 });
 
 (async function init() {
-  initAuditLogUI();
   const auth = await checkAuth('admin');
   if (!auth) return;
+
+  setCurrentAdminName(auth.profile.full_name || auth.profile.username || 'Administrador');
+  await initAuditLogUI();
+
   document.body.style.visibility = 'visible';
   await Promise.all([
     exercisesManager.loadExercises(),

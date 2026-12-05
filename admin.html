@@ -146,88 +146,152 @@
         </div>
       </article>
 
-      <!-- ================================================================
-           BLOCO: ABA 02 — CONSTRUTOR DE FICHAS DE TREINO
+<!-- ================================================================
+           BLOCO: ABA 02 — LISTAGEM DE ALUNOS E VISUALIZADOR DE FICHAS
            ================================================================ -->
       <article id="tab-fichas" class="content-card tab-panel">
         <header class="content-header">
           <div>
-            <h2>Montar Ficha de Treino</h2>
-            <p>Monte divisões (Full body até ABCDE), nomeie os grupamentos e clique em Salvar Ficha para gravar.</p>
+            <h2>Montagem de Fichas de Treino</h2>
+            <p>Selecione um aluno na lista para visualizar sua ficha ou clique em Montar/Editar Ficha.</p>
           </div>
         </header>
 
-        <div class="plan-context-bar">
-          <div class="field-group" style="margin: 0;">
-            <label for="plan-student">Aluno Selecionado</label>
-            <select id="plan-student" required>
-              <option value="">Carregando alunos...</option>
-            </select>
+        <div class="fichas-workspace-grid">
+          <!-- Coluna Esquerda: Pesquisa, Filtros e Lista de Usuários -->
+          <div class="fichas-left-column">
+            <div class="fichas-filters-row">
+              <div class="field-group" style="margin: 0;">
+                <input type="search" id="fichas-student-search" placeholder="Pesquisar por nome...">
+              </div>
+
+              <div class="fichas-filter-selects">
+                <select id="filter-plan-status" title="Filtrar por status da ficha">
+                  <option value="all">Status: Todos</option>
+                  <option value="pending">Aguardando ficha</option>
+                  <option value="has_plan">Tem ficha</option>
+                </select>
+
+                <select id="filter-plan-month" title="Filtrar por mês de cadastro da ficha">
+                  <option value="all">Mês: Todos</option>
+                  <option value="01">Janeiro</option>
+                  <option value="02">Fevereiro</option>
+                  <option value="03">Março</option>
+                  <option value="04">Abril</option>
+                  <option value="05">Maio</option>
+                  <option value="06">Junho</option>
+                  <option value="07">Julho</option>
+                  <option value="08">Agosto</option>
+                  <option value="09">Setembro</option>
+                  <option value="10">Outubro</option>
+                  <option value="11">Novembro</option>
+                  <option value="12">Dezembro</option>
+                </select>
+
+                <select id="filter-plan-split" title="Filtrar por divisão de treino">
+                  <option value="all">Divisão: Todas</option>
+                  <option value="Full body">Full body</option>
+                  <option value="AB">AB</option>
+                  <option value="ABC">ABC</option>
+                  <option value="ABCD">ABCD</option>
+                  <option value="ABCDE">ABCDE</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="fichas-students-list" class="fichas-users-list">
+              <div class="empty-state">Carregando lista de alunos...</div>
+            </div>
           </div>
 
-          <div class="field-group" style="margin: 0;">
-            <label for="plan-split-type">Divisão da Ficha</label>
-            <select id="plan-split-type">
-              <option value="Full body">Full body (Treino Único)</option>
-              <option value="AB">AB (2 Dias)</option>
-              <option value="ABC" selected>ABC (3 Dias)</option>
-              <option value="ABCD">ABCD (4 Dias)</option>
-              <option value="ABCDE">ABCDE (5 Dias)</option>
-            </select>
-          </div>
+          <!-- Coluna Direita: Visualizador de Ficha (Pessoa Selecionada) -->
+          <aside class="fichas-right-viewer" id="workout-preview-panel">
+            <div class="empty-state" style="padding: 48px 20px;">
+              Selecione um aluno na lista ao lado para visualizar a ficha de treino.
+            </div>
+          </aside>
+        </div>
+      </article>
 
-          <button type="button" id="save-as-template-btn" class="btn-outline" style="height: 44px; white-space: nowrap;">
+      <!-- Sub-bloco: Modal Fullscreen de Montagem / Edição de Ficha -->
+  <div id="workout-builder-modal" class="admin-modal-overlay" style="display: none;">
+    <div class="admin-modal-card workout-modal-shell">
+      <div class="workout-modal-top">
+        <div>
+          <span class="badge badge-red" id="modal-workout-student-plan">Plano</span>
+          <h3 id="modal-workout-title" style="margin: 4px 0 0;">Montar Ficha de Treino</h3>
+        </div>
+        <button type="button" id="close-workout-modal-btn" class="btn-outline btn-sm">✕ Fechar</button>
+      </div>
+
+      <div class="plan-context-bar" style="margin-bottom: 16px; padding: 14px;">
+        <div class="field-group" style="margin: 0;">
+          <label for="plan-split-type">Divisão da Ficha</label>
+          <select id="plan-split-type">
+            <option value="Full body">Full body (Treino Único)</option>
+            <option value="AB">AB (2 Dias)</option>
+            <option value="ABC" selected>ABC (3 Dias)</option>
+            <option value="ABCD">ABCD (4 Dias)</option>
+            <option value="ABCDE">ABCDE (5 Dias)</option>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end;">
+          <button type="button" id="save-as-template-btn" class="btn-outline btn-sm" style="height: 44px;">
             Salvar como Modelo
           </button>
         </div>
+      </div>
 
-        <div class="workout-builder-v2">
-          <!-- Sub-bloco: Biblioteca Lateral (Busca de Aparelhos + Modelos Prontos) -->
-          <div class="library-box">
-            <h4>Adicionar Aparelho</h4>
-            <div class="field-group" style="margin-bottom: 12px;">
-              <input type="search" id="catalog-search" placeholder="Buscar aparelho por nome ou nº...">
-            </div>
-            <div id="catalog-items-list" class="library-items-scroll">
-              <div class="empty-state">Digite o nome ou nº do aparelho acima para buscar.</div>
-            </div>
-
-            <div class="templates-divider">
-              <h4>Modelos Prontos</h4>
-              <div class="field-group" style="margin-bottom: 10px;">
-                <input type="search" id="templates-search" placeholder="Pesquisar modelo (ex: ABC, Hipertrofia)...">
-              </div>
-              <div id="templates-list" class="templates-scroll">
-                <div class="empty-state">Carregando modelos...</div>
-              </div>
-            </div>
+      <div class="workout-builder-v2">
+        <!-- Biblioteca Lateral -->
+        <div class="library-box" style="position: static;">
+          <h4>Adicionar Aparelho</h4>
+          <div class="field-group" style="margin-bottom: 10px;">
+            <input type="search" id="catalog-search" placeholder="Buscar aparelho por nome ou nº...">
+          </div>
+          <div id="catalog-items-list" class="library-items-scroll" style="max-height: 190px;">
+            <div class="empty-state">Digite o nome ou nº do aparelho acima para buscar.</div>
           </div>
 
-          <!-- Sub-bloco: Editor do Dia Selecionado (Abas A/B/C, Grupamento, Exercícios, Cancelar/Salvar) -->
-          <div class="day-editor-box">
-            <div class="day-tabs-header">
-              <div class="day-tabs-bar" id="day-tabs-container"></div>
-              <div class="batch-actions-group" style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button type="button" id="cancel-workout-batch-btn" class="btn-outline btn-sm" style="display: none;">
-                  Cancelar
-                </button>
-                <button type="button" id="save-workout-batch-btn" class="btn-dark btn-sm save-plan-batch-btn" disabled>
-                  Salvar Ficha
-                </button>
-              </div>
+          <div class="templates-divider">
+            <h4>Modelos Prontos</h4>
+            <div class="field-group" style="margin-bottom: 8px;">
+              <input type="search" id="templates-search" placeholder="Pesquisar modelo...">
             </div>
-
-            <div class="division-label-bar" id="division-label-bar" style="display: none;">
-              <label for="day-division-label" id="day-division-label-title">Grupamento do Treino A:</label>
-              <input type="text" id="day-division-label" placeholder="Ex: Peito e Tríceps, Costas e Bíceps...">
-            </div>
-
-            <div id="day-exercises-editor">
-              <div class="empty-state">Selecione um aluno acima para começar a montar a ficha.</div>
+            <div id="templates-list" class="templates-scroll" style="max-height: 190px;">
+              <div class="empty-state">Carregando modelos...</div>
             </div>
           </div>
         </div>
-      </article>
+
+        <!-- Editor do Dia -->
+        <div class="day-editor-box">
+          <div class="day-tabs-header">
+            <div class="day-tabs-bar" id="day-tabs-container"></div>
+            <div class="batch-actions-group" style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" id="cancel-workout-batch-btn" class="btn-outline btn-sm" style="display: none;">
+                Cancelar
+              </button>
+              <button type="button" id="save-workout-batch-btn" class="btn-dark btn-sm save-plan-batch-btn" disabled>
+                Salvar Ficha
+              </button>
+            </div>
+          </div>
+
+          <div class="division-label-bar" id="division-label-bar" style="display: none;">
+            <label for="day-division-label" id="day-division-label-title">Grupamento do Treino A:</label>
+            <input type="text" id="day-division-label" placeholder="Ex: Peito e Tríceps, Costas e Bíceps...">
+          </div>
+
+          <div id="day-exercises-editor">
+            <div class="empty-state">Adicione exercícios ao lado ou importe um modelo.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 
       <!-- ================================================================
            BLOCO: ABA 03 — CADASTRO E LISTAGEM DE ALUNOS
@@ -474,6 +538,6 @@
        ================================================================ -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <script type="module" src="./js/admin.js?v=17"></script>
+  <script type="module" src="./js/admin.js?v=18"></script>
 </body>
 </html>
