@@ -1,3 +1,6 @@
+/* ==========================================================================
+   BLOCO: IMPORTAÇÕES E NORMALIZAÇÃO DE GRUPOS MUSCULARES
+   ========================================================================== */
 import { supabase } from '../config.js';
 import {
   escapeHtml, showToast, showConfirmDialog, recordAuditLog,
@@ -25,6 +28,9 @@ function normalizeMuscleCategory(rawGroup) {
 }
 
 export function createExercisesManager(state, callbacks) {
+  /* ==========================================================================
+     BLOCO: REFERÊNCIAS DOM E ESTADO DO CATÁLOGO DE APARELHOS
+     ========================================================================== */
   const exerciseForm = document.getElementById('exercise-form');
   const needsAccessoryCheckbox = document.getElementById('exercise-needs-accessory');
   const accessoryWrapper = document.getElementById('exercise-accessory-wrapper');
@@ -45,6 +51,9 @@ export function createExercisesManager(state, callbacks) {
     if (editModal) editModal.style.display = 'none';
   };
 
+  /* ==========================================================================
+     BLOCO: RENDERIZAÇÃO AGRUPADA POR GRUPO MUSCULAR
+     ========================================================================== */
   function renderGroupedExercises() {
     if (!groupedContainer) return;
     const globalTerm = globalSearchTerm.trim().toLowerCase();
@@ -143,6 +152,9 @@ export function createExercisesManager(state, callbacks) {
     renderGroupedExercises();
   }
 
+  /* ==========================================================================
+     BLOCO: EVENTOS DE FILTRO, EDIÇÃO E EXCLUSÃO DE APARELHOS
+     ========================================================================== */
   groupedContainer?.addEventListener('input', (e) => {
     const groupCat = e.target.dataset.groupSearch;
     if (!groupCat) return;
@@ -208,6 +220,9 @@ export function createExercisesManager(state, callbacks) {
     }
   });
 
+  /* ==========================================================================
+     BLOCO: FORMULÁRIOS DE CADASTRO, ACESSÓRIOS E EDIÇÃO DE APARELHOS
+     ========================================================================== */
   needsAccessoryCheckbox?.addEventListener('change', () => {
     if (!accessoryWrapper) return;
     accessoryWrapper.style.display = needsAccessoryCheckbox.checked ? 'flex' : 'none';

@@ -3,15 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Techgym Academia — Painel Administrativo</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2316171A'/><path d='M24 30h52v12H56v32H44V42H24z' fill='%23D6242A'/></svg>">
+  <title>Techgym — Painel Administrativo</title>
+  <meta name="theme-color" content="#E11D2A">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316171A'/%3E%3Cpath d='M16 18H48V26H36V48H28V26H16V18Z' fill='%23E11D2A'/%3E%3Crect x='18' y='42' width='8' height='4' rx='2' fill='%23FFFFFF'/%3E%3Crect x='38' y='42' width='8' height='4' rx='2' fill='%23FFFFFF'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./css/global.css">
   <link rel="stylesheet" href="./css/admin.css">
 </head>
 <body style="visibility: hidden;">
-  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
- <header class="topbar">
+  <!-- ================================================================
+       BLOCO: CABEÇALHO SUPERIOR (MARCA, HISTÓRICO DE LOG E SAIR)
+       ================================================================ -->
+  <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-box">
         <div class="brand-svg-logo">
@@ -43,302 +47,311 @@
       </div>
     </div>
   </header>
-  <div class="dashboard-shell">
-    <!-- Menu Flutuante -->
-    <aside class="nav-card">
-      <span class="nav-section-title">MENU</span>
 
-      <nav class="nav-buttons" aria-label="Navegação do Painel">
+  <main class="dashboard-shell">
+
+    <!-- ================================================================
+         BLOCO: MENU LATERAL DE NAVEGAÇÃO ENTRE ABAS
+         ================================================================ -->
+    <aside class="nav-card" aria-label="Navegação do Painel">
+      <p class="nav-section-title">Menu Principal</p>
+      <div class="nav-buttons">
         <button type="button" class="side-btn active" data-tab="tab-dashboard">
-          <div class="side-btn-icon">01</div>
-          <div class="side-btn-text">
+          <span class="side-num">01</span>
+          <span class="side-btn-text">
             <strong>Dashboard</strong>
-            <small>Alunos ativos e planos</small>
-          </div>
+            <small>Métricas e planos</small>
+          </span>
         </button>
 
         <button type="button" class="side-btn" data-tab="tab-fichas">
-          <div class="side-btn-icon">02</div>
-          <div class="side-btn-text">
+          <span class="side-num">02</span>
+          <span class="side-btn-text">
             <strong>Montar Fichas</strong>
-            <small>Modelos e treinos por dia</small>
-          </div>
+            <small>Treinos e modelos</small>
+          </span>
         </button>
 
         <button type="button" class="side-btn" data-tab="tab-alunos">
-          <div class="side-btn-icon">03</div>
-          <div class="side-btn-text">
+          <span class="side-num">03</span>
+          <span class="side-btn-text">
             <strong>Alunos</strong>
-            <small>Cadastros e frequência</small>
-          </div>
+            <small>Matrículas e planos</small>
+          </span>
         </button>
 
         <button type="button" class="side-btn" data-tab="tab-aparelhos">
-          <div class="side-btn-icon">04</div>
-          <div class="side-btn-text">
+          <span class="side-num">04</span>
+          <span class="side-btn-text">
             <strong>Aparelhos</strong>
-            <small>Máquinas e vídeos</small>
-          </div>
+            <small>Catálogo da academia</small>
+          </span>
         </button>
-      </nav>
+      </div>
     </aside>
 
-    <main class="content-card">
+    <section class="workspace-area">
+
       <!-- ================================================================
-           ABA 01: DASHBOARD
+           BLOCO: ABA 01 — DASHBOARD E INDICADORES
            ================================================================ -->
-      <section id="tab-dashboard" class="tab-panel active">
-        <div class="content-header">
+      <article id="tab-dashboard" class="content-card tab-panel active">
+        <header class="content-header">
           <div>
-            <h2>Visão Geral da <span class="text-red">Techgym</span></h2>
-            <p>Acompanhe o total de alunos ativos, frequência diária e distribuição por plano.</p>
+            <h2>Dashboard da Academia</h2>
+            <p>Acompanhe o total de alunos ativos, distribuição de planos, check-ins do dia e pendências de ficha.</p>
           </div>
-        </div>
+        </header>
 
         <div class="kpi-grid">
           <div class="kpi-card highlight">
             <span class="kpi-label">Alunos Ativos</span>
             <strong class="kpi-value" id="kpi-total-students">0</strong>
-            <span class="kpi-sub">Matrículas cadastradas</span>
+            <span class="kpi-sub">Total cadastrado no sistema</span>
           </div>
 
           <div class="kpi-card">
             <span class="kpi-label">Check-ins Hoje</span>
             <strong class="kpi-value" id="kpi-today-checkins">0</strong>
-            <span class="kpi-sub">Presenças registradas hoje</span>
+            <span class="kpi-sub">Presenças confirmadas hoje</span>
           </div>
 
           <div class="kpi-card">
-            <span class="kpi-label">Fichas Montadas</span>
+            <span class="kpi-label">Com Ficha Montada</span>
             <strong class="kpi-value" id="kpi-with-workout">0</strong>
             <span class="kpi-sub" id="kpi-without-workout-sub">0 aguardando ficha</span>
           </div>
 
           <div class="kpi-card">
-            <span class="kpi-label">Plano Principal</span>
-            <strong class="kpi-value" id="kpi-top-plan" style="font-size: 1.4rem;">—</strong>
+            <span class="kpi-label">Plano Mais Usado</span>
+            <strong class="kpi-value" id="kpi-top-plan" style="font-size: 1.35rem;">—</strong>
             <span class="kpi-sub" id="kpi-top-plan-count">0 alunos neste plano</span>
           </div>
         </div>
 
-        <div class="dashboard-split-grid">
-          <div class="dash-panel-box">
-            <h3>Alunos por Tipo de Plano</h3>
-            <p class="dash-panel-sub">Distribuição atual das modalidades cadastradas na academia.</p>
+        <div class="dashboard-split">
+          <div class="dash-box">
+            <h3>Distribuição por Tipo de Plano</h3>
             <div id="plans-breakdown-list" class="plans-breakdown-list">
-              <div class="empty-state">Calculando indicadores...</div>
+              <div class="empty-state">Calculando planos...</div>
             </div>
           </div>
 
-          <div class="dash-panel-box">
+          <div class="dash-box">
             <h3>Alunos Aguardando Ficha</h3>
-            <p class="dash-panel-sub">Alunos cadastrados que ainda não possuem exercícios vinculados.</p>
             <div id="pending-students-list" class="pending-students-list">
-              <div class="empty-state">Verificando fichas...</div>
+              <div class="empty-state">Nenhum aluno pendente.</div>
             </div>
           </div>
         </div>
-      </section>
+      </article>
 
       <!-- ================================================================
-           ABA 02: CONSTRUTOR DE FICHAS V2
+           BLOCO: ABA 02 — CONSTRUTOR DE FICHAS DE TREINO
            ================================================================ -->
-      <section id="tab-fichas" class="tab-panel">
-        <div class="content-header">
+      <article id="tab-fichas" class="content-card tab-panel">
+        <header class="content-header">
           <div>
-            <h2>Montagem de <span class="text-red">Fichas de Treino</span></h2>
-            <p>Importe um modelo pronto ou busque os aparelhos ao lado para montar cada dia.</p>
+            <h2>Montar Ficha de Treino</h2>
+            <p>Monte divisões (Full body até ABCDE), nomeie os grupamentos e clique em Salvar Ficha para gravar.</p>
           </div>
-        </div>
+        </header>
 
         <div class="plan-context-bar">
-          <div class="form-group">
-            <label for="plan-student">1. Aluno Selecionado</label>
-            <select id="plan-student">
-              <option value="">Selecione o aluno...</option>
+          <div class="field-group" style="margin: 0;">
+            <label for="plan-student">Aluno Selecionado</label>
+            <select id="plan-student" required>
+              <option value="">Carregando alunos...</option>
             </select>
           </div>
 
-          <div class="form-group">
-            <label for="plan-split-type">2. Divisão da Ficha</label>
+          <div class="field-group" style="margin: 0;">
+            <label for="plan-split-type">Divisão da Ficha</label>
             <select id="plan-split-type">
-              <option value="Full body">Treino Full body</option>
-              <option value="AB">Treino AB</option>
-              <option value="ABC" selected>Treino ABC</option>
-              <option value="ABCD">Treino ABCD</option>
-              <option value="ABCDE">Treino ABCDE</option>
+              <option value="Full body">Full body (Treino Único)</option>
+              <option value="AB">AB (2 Dias)</option>
+              <option value="ABC" selected>ABC (3 Dias)</option>
+              <option value="ABCD">ABCD (4 Dias)</option>
+              <option value="ABCDE">ABCDE (5 Dias)</option>
             </select>
           </div>
 
-          <button type="button" id="save-as-template-btn" class="btn-dark">
-            Salvar como Modelo Padrão
+          <button type="button" id="save-as-template-btn" class="btn-outline" style="height: 44px; white-space: nowrap;">
+            Salvar como Modelo
           </button>
         </div>
 
         <div class="workout-builder-v2">
+          <!-- Sub-bloco: Biblioteca Lateral (Busca de Aparelhos + Modelos Prontos) -->
           <div class="library-box">
-            <div class="library-switcher">
-              <button type="button" class="lib-tab-btn active" data-lib="lib-catalog">Aparelhos</button>
-              <button type="button" class="lib-tab-btn" data-lib="lib-templates">Modelos Prontos</button>
+            <h4>Adicionar Aparelho</h4>
+            <div class="field-group" style="margin-bottom: 12px;">
+              <input type="search" id="catalog-search" placeholder="Buscar aparelho por nome ou nº...">
+            </div>
+            <div id="catalog-items-list" class="library-items-scroll">
+              <div class="empty-state">Digite o nome ou nº do aparelho acima para buscar.</div>
             </div>
 
-            <div id="lib-catalog" class="lib-panel">
-              <input type="search" id="catalog-search" placeholder="Digite o nome ou nº do aparelho...">
-              <div id="catalog-items-list" class="library-scroll-list" style="margin-top: 12px;">
-                <div class="empty-state">Digite o nome ou nº do aparelho acima para buscar.</div>
+            <div class="templates-divider">
+              <h4>Modelos Prontos</h4>
+              <div class="field-group" style="margin-bottom: 10px;">
+                <input type="search" id="templates-search" placeholder="Pesquisar modelo (ex: ABC, Hipertrofia)...">
               </div>
-            </div>
-
-            <div id="lib-templates" class="lib-panel" style="display: none;">
-              <input type="search" id="templates-search" placeholder="Buscar modelo por nome ou divisão...">
-              <div id="templates-list" class="library-scroll-list" style="margin-top: 12px;">
+              <div id="templates-list" class="templates-scroll">
                 <div class="empty-state">Carregando modelos...</div>
               </div>
             </div>
           </div>
 
-          <div class="days-workspace">
+          <!-- Sub-bloco: Editor do Dia Selecionado (Abas A/B/C, Grupamento, Exercícios, Cancelar/Salvar) -->
+          <div class="day-editor-box">
             <div class="day-tabs-header">
               <div class="day-tabs-bar" id="day-tabs-container"></div>
-              <button type="button" id="save-workout-batch-btn" class="btn-dark btn-sm save-plan-batch-btn" disabled>
-                Salvar Ficha
-              </button>
+              <div class="batch-actions-group" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" id="cancel-workout-batch-btn" class="btn-outline btn-sm" style="display: none;">
+                  Cancelar
+                </button>
+                <button type="button" id="save-workout-batch-btn" class="btn-dark btn-sm save-plan-batch-btn" disabled>
+                  Salvar Ficha
+                </button>
+              </div>
             </div>
 
             <div class="division-label-bar" id="division-label-bar" style="display: none;">
               <label for="day-division-label" id="day-division-label-title">Grupamento do Treino A:</label>
-              <input type="text" id="day-division-label" placeholder="Ex: Peito e Tríceps, Costas e Bíceps, Inferiores...">
+              <input type="text" id="day-division-label" placeholder="Ex: Peito e Tríceps, Costas e Bíceps...">
             </div>
 
-            <div id="day-exercises-editor" class="plan-rows-list">
-              <div class="empty-state">Selecione um aluno acima para começar a montar ou importar a ficha.</div>
+            <div id="day-exercises-editor">
+              <div class="empty-state">Selecione um aluno acima para começar a montar a ficha.</div>
             </div>
           </div>
         </div>
-      </section>
+      </article>
 
       <!-- ================================================================
-           ABA 03: ALUNOS
+           BLOCO: ABA 03 — CADASTRO E LISTAGEM DE ALUNOS
            ================================================================ -->
-      <section id="tab-alunos" class="tab-panel">
-        <div class="content-header">
+      <article id="tab-alunos" class="content-card tab-panel">
+        <header class="content-header">
           <div>
-            <h2>Gestão de <span class="text-red">Alunos</span></h2>
-            <p>Cadastre novos alunos com usuário único, plano e CPF válido (usado como senha inicial).</p>
+            <h2>Gestão de Alunos</h2>
+            <p>Cadastre novos alunos definindo o plano de matrícula e gerencie acessos existentes.</p>
           </div>
-        </div>
+        </header>
 
-        <form id="student-form" class="inline-builder" novalidate>
+        <form id="student-form" class="builder-box" novalidate>
           <div class="builder-grid-4">
-            <div class="form-group">
+            <div class="field-group">
               <label for="student-name">Nome Completo *</label>
-              <input type="text" id="student-name" placeholder="Ex: João da Silva">
-              <small class="field-error-msg" id="err-student-name"></small>
+              <input type="text" id="student-name" placeholder="Ex: João Pedro Silva" required>
+              <span class="field-error-msg" id="err-student-name"></span>
             </div>
-            <div class="form-group">
+
+            <div class="field-group">
               <label for="student-username">Usuário de Acesso *</label>
-              <input type="text" id="student-username" placeholder="Ex: joao.silva" autocapitalize="none">
-              <small class="field-error-msg" id="err-student-username"></small>
+              <input type="text" id="student-username" placeholder="Ex: joao.silva" required>
+              <span class="field-error-msg" id="err-student-username"></span>
             </div>
-            <div class="form-group">
-              <label for="student-cpf">CPF (Será a senha) *</label>
-              <input type="text" id="student-cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00">
-              <small class="field-error-msg" id="err-student-cpf"></small>
+
+            <div class="field-group">
+              <label for="student-cpf">CPF (Senha Inicial) *</label>
+              <input type="text" id="student-cpf" placeholder="000.000.000-00" maxlength="14" required>
+              <span class="field-error-msg" id="err-student-cpf"></span>
             </div>
-            <div class="form-group">
+
+            <div class="field-group">
               <label for="student-plan">Plano / Convênio *</label>
-              <select id="student-plan">
-                <option value="Mensal">Plano Mensal</option>
-                <option value="Trimestral">Plano Trimestral</option>
-                <option value="Semestral">Plano Semestral</option>
-                <option value="Anual">Plano Anual</option>
+              <select id="student-plan" required>
+                <option value="Mensal" selected>Mensal</option>
+                <option value="Trimestral">Trimestral</option>
+                <option value="Semestral">Semestral</option>
+                <option value="Anual">Anual</option>
                 <option value="Gympass / TotalPass">Gympass / TotalPass</option>
               </select>
-              <small class="field-error-msg"></small>
             </div>
           </div>
+
           <div class="builder-footer">
             <button type="submit" class="btn-primary">Cadastrar Aluno</button>
           </div>
         </form>
 
-        <div class="divider"></div>
-
         <div class="table-toolbar">
-          <h3>Alunos Ativos</h3>
-          <input type="search" id="students-search" placeholder="Pesquisar aluno por nome, usuário ou plano...">
+          <h3>Alunos Matriculados</h3>
+          <input type="search" id="students-search" placeholder="Filtrar por nome, usuário ou plano...">
         </div>
 
         <div class="table-wrapper">
           <table>
             <thead>
               <tr>
-                <th>Nome</th>
+                <th>Nome do Aluno</th>
                 <th>Usuário</th>
                 <th>Plano</th>
-                <th>Último Check-in</th>
-                <th>Ações</th>
+                <th>Último Treino</th>
+                <th style="width: 240px;">Ações</th>
               </tr>
             </thead>
             <tbody id="students-list">
-              <tr><td colspan="5" class="empty-state">Carregando lista de alunos...</td></tr>
+              <tr><td colspan="5" class="empty-state">Carregando alunos...</td></tr>
             </tbody>
           </table>
         </div>
-      </section>
+      </article>
 
       <!-- ================================================================
-           ABA 04: APARELHOS
+           BLOCO: ABA 04 — CATÁLOGO DE APARELHOS POR GRUPO MUSCULAR
            ================================================================ -->
-      <section id="tab-aparelhos" class="tab-panel">
-        <div class="content-header">
+      <article id="tab-aparelhos" class="content-card tab-panel">
+        <header class="content-header">
           <div>
-            <h2>Aparelhos &amp; <span class="text-red">Exercícios</span></h2>
-            <p>Cadastre e organize os equipamentos da academia por grupo muscular.</p>
+            <h2>Catálogo de Aparelhos</h2>
+            <p>Organizados por grupo muscular. Indique se o aparelho exige barra, halteres ou puxador.</p>
           </div>
-        </div>
+        </header>
 
-        <form id="exercise-form" class="inline-builder" novalidate>
+        <form id="exercise-form" class="builder-box" novalidate>
           <div class="builder-grid-4">
-            <div class="form-group">
-              <label for="exercise-machine">Nº / Código da Máquina *</label>
-              <input type="text" id="exercise-machine" placeholder="Ex: 01, 14B ou LIVRE" maxlength="12">
-              <small class="field-error-msg" id="err-exercise-machine"></small>
+            <div class="field-group">
+              <label for="exercise-machine">Nº do Aparelho *</label>
+              <input type="text" id="exercise-machine" placeholder="Ex: 01, 14A, Livre" required>
+              <span class="field-error-msg" id="err-exercise-machine"></span>
             </div>
-            <div class="form-group">
+
+            <div class="field-group">
               <label for="exercise-name">Nome do Exercício *</label>
-              <input type="text" id="exercise-name" placeholder="Ex: Elevação Lateral">
-              <small class="field-error-msg" id="err-exercise-name"></small>
+              <input type="text" id="exercise-name" placeholder="Ex: Supino Reto Articulado" required>
+              <span class="field-error-msg" id="err-exercise-name"></span>
             </div>
-            <div class="form-group">
+
+            <div class="field-group">
               <label for="exercise-muscle">Grupo Muscular *</label>
-              <select id="exercise-muscle">
+              <select id="exercise-muscle" required>
                 <option value="Peito">Peito</option>
                 <option value="Costas">Costas</option>
                 <option value="Ombros">Ombros</option>
                 <option value="Braços">Braços (Bíceps / Tríceps)</option>
-                <option value="Membros Inferiores">Membros Inferiores</option>
-                <option value="Abdômen">Abdômen</option>
+                <option value="Membros Inferiores">Membros Inferiores (Pernas / Glúteos)</option>
+                <option value="Abdômen">Abdômen / Cardio</option>
               </select>
-              <small class="field-error-msg" id="err-exercise-muscle"></small>
             </div>
-            <div class="form-group">
-              <label for="exercise-video">Link do YouTube (Opcional)</label>
-              <input type="url" id="exercise-video" placeholder="https://www.youtube.com/watch?v=...">
-              <small class="field-error-msg" id="err-exercise-video"></small>
+
+            <div class="field-group">
+              <label for="exercise-video">Link Vídeo YouTube</label>
+              <input type="url" id="exercise-video" placeholder="https://youtube.com/watch?v=...">
+              <span class="field-error-msg" id="err-exercise-video"></span>
             </div>
           </div>
 
-          <div class="accessory-toggle-box">
-            <label class="checkbox-row">
+          <div class="accessory-toggle-row">
+            <label class="checkbox-label">
               <input type="checkbox" id="exercise-needs-accessory">
-              <span>Precisa de acessório ou equipamento específico para executar?</span>
+              <span>Este exercício precisa de acessório ou equipamento extra (halteres, barra, corda, caneleira)?</span>
             </label>
-
-            <div id="exercise-accessory-wrapper" class="form-group" style="display: none;">
-              <label for="exercise-accessory-text">Descreva o que é necessário *</label>
-              <input type="text" id="exercise-accessory-text" placeholder="Ex: Par de halteres, Barra W, Corda, Banco inclinado...">
-              <small class="field-error-msg" id="err-exercise-accessory"></small>
+            <div id="exercise-accessory-wrapper" class="accessory-input-wrap" style="display: none;">
+              <input type="text" id="exercise-accessory-text" placeholder="Ex: Barra W, Corda, Par de Halteres, Banco 45°...">
+              <span class="field-error-msg" id="err-exercise-accessory"></span>
             </div>
           </div>
 
@@ -347,137 +360,120 @@
           </div>
         </form>
 
-        <div class="divider"></div>
-
         <div class="table-toolbar">
-          <h3>Catálogo Agrupado por Grupo Muscular</h3>
-          <input type="search" id="exercises-table-search" placeholder="Busca geral em todos os grupos...">
+          <h3>Aparelhos por Grupo Muscular</h3>
+          <input type="search" id="exercises-table-search" placeholder="Busca rápida em todos os grupos...">
         </div>
 
-        <div id="exercises-grouped-container" class="muscle-groups-stack">
-          <div class="empty-state">Carregando catálogo de aparelhos...</div>
+        <div id="exercises-grouped-container" class="grouped-exercises-wrapper">
+          <div class="empty-state">Carregando aparelhos...</div>
         </div>
-      </section>
-    </main>
-  </div>
+      </article>
 
-  <!-- MODAL DE EDIÇÃO DE ALUNO -->
-  <div id="edit-student-modal" class="admin-modal-backdrop" style="display: none;" role="dialog" aria-modal="true">
+    </section>
+  </main>
+
+  <!-- ================================================================
+       BLOCO: MODAIS DO SISTEMA (EDITAR ALUNO, EDITAR APARELHO E CONFIRMAÇÃO)
+       ================================================================ -->
+  <div id="edit-student-modal" class="admin-modal-overlay" style="display: none;">
     <div class="admin-modal-card">
-      <div class="admin-modal-header">
-        <h3>Editar Dados do Aluno</h3>
-        <button type="button" class="btn-sm btn-outline" onclick="closeStudentModal()">✕</button>
-      </div>
-      <form id="edit-student-form" class="admin-modal-form" novalidate>
+      <h3>Editar Dados do Aluno</h3>
+      <form id="edit-student-form" novalidate>
         <input type="hidden" id="edit-student-id">
-        <div class="form-group">
+        <div class="field-group">
           <label for="edit-student-name">Nome Completo *</label>
-          <input type="text" id="edit-student-name">
-          <small class="field-error-msg" id="err-edit-student-name"></small>
+          <input type="text" id="edit-student-name" required>
+          <span class="field-error-msg" id="err-edit-student-name"></span>
         </div>
-        <div class="form-group">
+        <div class="field-group">
           <label for="edit-student-username">Usuário de Acesso *</label>
-          <input type="text" id="edit-student-username" autocapitalize="none">
-          <small class="field-error-msg" id="err-edit-student-username"></small>
+          <input type="text" id="edit-student-username" required>
+          <span class="field-error-msg" id="err-edit-student-username"></span>
         </div>
-        <div class="form-group">
+        <div class="field-group">
           <label for="edit-student-plan">Plano / Convênio *</label>
-          <select id="edit-student-plan">
-            <option value="Mensal">Plano Mensal</option>
-            <option value="Trimestral">Plano Trimestral</option>
-            <option value="Semestral">Plano Semestral</option>
-            <option value="Anual">Plano Anual</option>
+          <select id="edit-student-plan" required>
+            <option value="Mensal">Mensal</option>
+            <option value="Trimestral">Trimestral</option>
+            <option value="Semestral">Semestral</option>
+            <option value="Anual">Anual</option>
             <option value="Gympass / TotalPass">Gympass / TotalPass</option>
           </select>
         </div>
         <div class="admin-modal-actions">
-          <button type="button" class="btn-outline" onclick="closeStudentModal()">Cancelar</button>
+          <button type="button" class="btn-outline" onclick="window.closeStudentModal()">Cancelar</button>
           <button type="submit" class="btn-primary">Salvar Alterações</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL DE EDIÇÃO DE APARELHO / EXERCÍCIO -->
-  <div id="edit-exercise-modal" class="admin-modal-backdrop" style="display: none;" role="dialog" aria-modal="true">
+  <div id="edit-exercise-modal" class="admin-modal-overlay" style="display: none;">
     <div class="admin-modal-card">
-      <div class="admin-modal-header">
-        <h3>Editar Aparelho / Exercício</h3>
-        <button type="button" class="btn-sm btn-outline" onclick="closeExerciseModal()">✕</button>
-      </div>
-      <form id="edit-exercise-form" class="admin-modal-form" novalidate>
+      <h3>Editar Aparelho</h3>
+      <form id="edit-exercise-form" novalidate>
         <input type="hidden" id="edit-exercise-id">
-        <div class="form-group">
-          <label for="edit-exercise-machine">Nº / Código da Máquina *</label>
-          <input type="text" id="edit-exercise-machine" maxlength="12">
-          <small class="field-error-msg" id="err-edit-exercise-machine"></small>
+        <div class="field-group">
+          <label for="edit-exercise-machine">Nº do Aparelho *</label>
+          <input type="text" id="edit-exercise-machine" required>
+          <span class="field-error-msg" id="err-edit-exercise-machine"></span>
         </div>
-        <div class="form-group">
+        <div class="field-group">
           <label for="edit-exercise-name">Nome do Exercício *</label>
-          <input type="text" id="edit-exercise-name">
-          <small class="field-error-msg" id="err-edit-exercise-name"></small>
+          <input type="text" id="edit-exercise-name" required>
+          <span class="field-error-msg" id="err-edit-exercise-name"></span>
         </div>
-        <div class="form-group">
+        <div class="field-group">
           <label for="edit-exercise-muscle">Grupo Muscular *</label>
-          <select id="edit-exercise-muscle">
+          <select id="edit-exercise-muscle" required>
             <option value="Peito">Peito</option>
             <option value="Costas">Costas</option>
             <option value="Ombros">Ombros</option>
-            <option value="Braços">Braços (Bíceps / Tríceps)</option>
+            <option value="Braços">Braços</option>
             <option value="Membros Inferiores">Membros Inferiores</option>
             <option value="Abdômen">Abdômen</option>
           </select>
         </div>
-        <div class="form-group">
-          <label for="edit-exercise-video">Link do YouTube</label>
-          <input type="url" id="edit-exercise-video" placeholder="https://www.youtube.com/watch?v=...">
-          <small class="field-error-msg" id="err-edit-exercise-video"></small>
+        <div class="field-group">
+          <label for="edit-exercise-video">Link Vídeo YouTube</label>
+          <input type="url" id="edit-exercise-video">
+          <span class="field-error-msg" id="err-edit-exercise-video"></span>
         </div>
-
-        <label class="checkbox-row" style="margin-top: 4px;">
-          <input type="checkbox" id="edit-exercise-needs-accessory">
-          <span>Precisa de acessório específico?</span>
-        </label>
-
-        <div id="edit-exercise-accessory-wrapper" class="form-group" style="display: none;">
-          <label for="edit-exercise-accessory-text">Descreva o que é necessário *</label>
-          <input type="text" id="edit-exercise-accessory-text" placeholder="Ex: Par de halteres, Corda...">
-          <small class="field-error-msg" id="err-edit-exercise-accessory"></small>
+        <div class="accessory-toggle-row" style="margin-top: 8px; padding: 10px 12px;">
+          <label class="checkbox-label">
+            <input type="checkbox" id="edit-exercise-needs-accessory">
+            <span>Requer acessório ou equipamento extra</span>
+          </label>
+          <div id="edit-exercise-accessory-wrapper" class="accessory-input-wrap" style="display: none;">
+            <input type="text" id="edit-exercise-accessory-text" placeholder="Ex: Barra Reta, Triângulo, Halteres...">
+            <span class="field-error-msg" id="err-edit-exercise-accessory"></span>
+          </div>
         </div>
-
         <div class="admin-modal-actions">
-          <button type="button" class="btn-outline" onclick="closeExerciseModal()">Cancelar</button>
+          <button type="button" class="btn-outline" onclick="window.closeExerciseModal()">Cancelar</button>
           <button type="submit" class="btn-primary">Salvar Alterações</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL DE CONFIRMAÇÃO PERSONALIZADO -->
-  <div id="confirm-modal" class="admin-modal-backdrop" style="display: none;" role="dialog" aria-modal="true">
-    <div class="admin-modal-card">
-      <div class="admin-modal-header">
-        <h3 id="confirm-modal-title">Confirmar Ação</h3>
-      </div>
-      <p id="confirm-modal-text" style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5;"></p>
+  <div id="confirm-modal" class="admin-modal-overlay" style="display: none;">
+    <div class="admin-modal-card" style="max-width: 400px;">
+      <h3 id="confirm-modal-title">Confirmar Ação</h3>
+      <p id="confirm-modal-text" style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 18px;"></p>
       <div class="admin-modal-actions">
         <button type="button" id="confirm-modal-cancel" class="btn-outline">Cancelar</button>
-        <button type="button" id="confirm-modal-ok" class="btn-primary">Confirmar</button>
+        <button type="button" id="confirm-modal-ok" class="btn-danger">Confirmar</button>
       </div>
     </div>
   </div>
 
-  <script>
-    document.querySelectorAll('.lib-tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.lib-tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.lib-panel').forEach(p => p.style.display = 'none');
-        btn.classList.add('active');
-        const target = document.getElementById(btn.dataset.lib);
-        if (target) target.style.display = 'block';
-      });
-    });
-  </script>
-  <script type="module" src="./js/admin.js"></script>
+  <!-- ================================================================
+       BLOCO: NOTIFICAÇÕES TOAST E CARREGAMENTO DOS MÓDULOS JS
+       ================================================================ -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/admin.js?v=17"></script>
 </body>
 </html>

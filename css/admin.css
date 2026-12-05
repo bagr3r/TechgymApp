@@ -1,1153 +1,41 @@
 /* ==========================================================================
-   TECHGYM ADMIN — MENU FLUTUANTE, AGRUPAMENTO MUSCULAR & MODAIS
+   BLOCO: CABEÇALHO SUPERIOR (TOPBAR) E LOG DE AUDITORIA
    ========================================================================== */
-
 .topbar {
-  background-color: var(--surface-card);
-  border-bottom: 1.5px solid var(--border-light);
-  padding: 12px 28px;
+  background-color: var(--surface-white);
+  border-bottom: 1px solid var(--border-light);
+  padding: 12px 24px;
   position: sticky;
   top: 0;
-  z-index: 60;
-  box-shadow: var(--shadow-sm);
+  z-index: 200;
 }
 
 .topbar-inner {
-  max-width: 1480px;
+  max-width: 1380px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
 }
 
 .brand-box {
   display: flex;
   align-items: center;
-  gap: 16px;
-}
-
-.brand-logo {
-  height: 42px;
-  width: auto;
-  object-fit: contain;
-  display: block;
-}
-
-.logo-text-fallback {
-  font-size: 1.45rem;
-  font-weight: 900;
-  color: var(--black-matte);
-}
-
-.logo-text-fallback span {
-  color: var(--red-techgym);
+  gap: 14px;
 }
 
 .env-badge {
   background-color: var(--black-matte);
-  color: #F5F6F8;
+  color: #FFFFFF;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   padding: 5px 12px;
   border-radius: 999px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
-/* Shell Principal com Menu Lateral Flutuante (Fixed no Desktop) */
-.dashboard-shell {
-  max-width: 1480px;
-  margin: 24px auto;
-  padding: 0 28px 60px;
-  position: relative;
-}
-
-.nav-card {
-  position: fixed;
-  top: 90px;
-  left: max(28px, calc((100vw - 1480px) / 2 + 28px));
-  width: 260px;
-  background-color: var(--surface-card);
-  border: 1px solid var(--border-light);
-  border-radius: 22px;
-  padding: 20px 16px;
-  box-shadow: 0 14px 34px rgba(22, 23, 26, 0.10);
-  z-index: 45;
-}
-
-.nav-section-title {
-  display: block;
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: var(--text-secondary);
-  letter-spacing: 0.08em;
-  padding: 0 10px 12px;
-}
-
-.nav-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.side-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 13px;
-  padding: 13px 14px;
-  background-color: var(--surface-matte);
-  border: 1.5px solid var(--border-light);
-  border-radius: 14px;
-  text-align: left;
-  transition: all 0.2s ease;
-}
-
-.side-btn:hover {
-  border-color: var(--black-matte);
-  background-color: #FFFFFF;
-}
-
-.side-btn-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background-color: #E5E8EF;
-  color: var(--black-matte);
-  font-size: 0.82rem;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.side-btn-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.side-btn-text strong {
-  font-size: 0.92rem;
-  font-weight: 800;
-  color: var(--black-matte);
-  line-height: 1.2;
-}
-
-.side-btn-text small {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-  margin-top: 2px;
-}
-
-.side-btn.active {
-  background-color: var(--black-matte);
-  border-color: var(--black-matte);
-  box-shadow: var(--shadow-lg);
-}
-
-.side-btn.active .side-btn-icon {
-  background-color: var(--red-techgym);
-  color: #FFFFFF;
-}
-
-.side-btn.active .side-btn-text strong {
-  color: #FFFFFF;
-}
-
-.side-btn.active .side-btn-text small {
-  color: #A8AEB9;
-}
-
-/* Área de Conteúdo Deslocada à Direita do Menu Flutuante */
-.content-card {
-  margin-left: 286px;
-  background-color: var(--surface-card);
-  border: 1px solid var(--border-light);
-  border-radius: 22px;
-  padding: 28px 30px;
-  min-height: 640px;
-  box-shadow: var(--shadow-md);
-}
-
-.tab-panel {
-  display: none;
-  animation: fadeSlide 0.2s ease;
-}
-
-.tab-panel.active {
-  display: block;
-}
-
-@keyframes fadeSlide {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.content-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 22px;
-  flex-wrap: wrap;
-}
-
-.content-header h2 {
-  font-size: 1.5rem;
-  margin-bottom: 4px;
-}
-
-.content-header p {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-}
-
-/* ==========================================================================
-   V2 CONSTRUTOR DE FICHAS
-   ========================================================================== */
-.plan-context-bar {
-  background-color: var(--surface-matte);
-  border: 1.5px solid var(--border-light);
-  border-radius: 16px;
-  padding: 16px 20px;
-  display: grid;
-  grid-template-columns: 1.4fr 1fr auto;
-  gap: 16px;
-  align-items: end;
-  margin-bottom: 22px;
-}
-
-.workout-builder-v2 {
-  display: grid;
-  grid-template-columns: 340px 1fr;
-  gap: 20px;
-  align-items: start;
-}
-
-.library-box {
-  background-color: var(--surface-matte);
-  border: 1.5px solid var(--border-light);
-  border-radius: 16px;
-  padding: 16px;
-}
-
-.library-switcher {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  background-color: #E5E8EF;
-  padding: 4px;
-  border-radius: 12px;
-  margin-bottom: 14px;
-}
-
-.lib-tab-btn {
-  min-height: 36px;
-  padding: 6px 10px;
-  font-size: 0.8rem;
-  border-radius: 9px;
-  background-color: transparent;
-  color: var(--text-secondary);
-}
-
-.lib-tab-btn.active {
-  background-color: #FFFFFF;
-  color: var(--black-matte);
-  box-shadow: var(--shadow-sm);
-}
-
-.library-scroll-list {
-  max-height: 440px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-right: 4px;
-}
-
-.lib-item-card {
-  background-color: #FFFFFF;
-  border: 1px solid var(--border-light);
-  border-radius: 12px;
-  padding: 10px 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.lib-item-info strong {
-  display: block;
-  font-size: 0.85rem;
-  color: var(--text-primary);
-}
-
-.lib-item-info span {
-  font-size: 0.74rem;
-  color: var(--text-secondary);
-}
-
-.template-card {
-  background-color: #FFFFFF;
-  border: 1px solid var(--border-light);
-  border-radius: 12px;
-  padding: 12px;
-}
-
-.template-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.template-card p {
-  font-size: 0.76rem;
-  color: var(--text-secondary);
-  margin-bottom: 10px;
-}
-
-.days-workspace {
-  background-color: var(--surface-matte);
-  border: 1.5px solid var(--border-light);
-  border-radius: 16px;
-  padding: 18px;
-}
-
-.day-tabs-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding-bottom: 14px;
-  border-bottom: 1.5px solid var(--border-light);
-  margin-bottom: 16px;
-}
-
-.day-tab {
-  min-height: 38px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background-color: #FFFFFF;
-  color: var(--text-primary);
-  border: 1.5px solid var(--border-light);
-  font-size: 0.84rem;
-}
-
-.day-tab.active {
-  background-color: var(--red-techgym);
-  color: #FFFFFF;
-  border-color: var(--red-techgym);
-  box-shadow: 0 3px 10px rgba(214, 36, 42, 0.25);
-}
-
-.plan-rows-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.plan-edit-row {
-  background-color: #FFFFFF;
-  border: 1px solid var(--border-light);
-  border-radius: 12px;
-  padding: 12px 14px;
-  display: grid;
-  grid-template-columns: 1.5fr 72px 92px 76px 1.2fr auto;
-  gap: 10px;
-  align-items: center;
-}
-
-.plan-edit-row input {
-  height: 36px;
-  padding: 0 8px;
-  font-size: 0.84rem;
-  text-align: center;
-}
-
-.plan-edit-row input.notes-input {
-  text-align: left;
-}
-
-.inline-field-label {
-  display: block;
-  font-size: 0.66rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  margin-bottom: 2px;
-  text-align: center;
-}
-
-.inline-field-label.left {
-  text-align: left;
-}
-
-/* ==========================================================================
-   FORMULÁRIOS, TABELAS E AGRUPAMENTO POR GRUPO MUSCULAR
-   ========================================================================== */
-.inline-builder {
-  background-color: var(--surface-matte);
-  border: 1.5px solid var(--border-light);
-  border-radius: 16px;
-  padding: 20px;
-}
-
-.builder-grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  align-items: start;
-}
-
-.builder-grid-4 {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  align-items: start;
-}
-
-.builder-footer {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 10px;
-}
-
-.divider {
-  height: 1px;
-  background-color: var(--border-light);
-  margin: 24px 0 18px;
-}
-
-.table-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-
-.table-toolbar input[type="search"] {
-  max-width: 340px;
-}
-
-.table-wrapper {
-  width: 100%;
-  overflow-x: auto;
-  border-radius: 14px;
-  border: 1px solid var(--border-light);
-  background-color: #FFFFFF;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.88rem;
-}
-
-thead {
-  background-color: var(--black-matte);
-  color: #FFFFFF;
-}
-
-th {
-  padding: 13px 16px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  text-align: left;
-}
-
-td {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border-light);
-}
-
-tbody tr:hover {
-  background-color: var(--surface-matte);
-}
-
-.actions-cell {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.empty-state {
-  text-align: center;
-  color: var(--text-secondary);
-  padding: 28px 16px;
-  font-size: 0.88rem;
-}
-
-/* Blocos de Agrupamento Muscular (Aba 03) */
-.muscle-groups-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.muscle-group-card {
-  border: 1.5px solid var(--border-light);
-  border-radius: 16px;
-  overflow: hidden;
-  background-color: #FFFFFF;
-}
-
-.muscle-group-header {
-  background-color: var(--black-matte);
-  color: #FFFFFF;
-  padding: 12px 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.muscle-group-header h4 {
-  color: #FFFFFF;
-  font-size: 0.96rem;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.muscle-group-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--red-techgym);
-}
-
-/* ==========================================================================
-   MODAIS PERSONALIZADOS (EDIÇÃO E CONFIRMAÇÃO)
-   ========================================================================== */
-.admin-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background-color: rgba(16, 17, 20, 0.74);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  z-index: 200;
-}
-
-.admin-modal-card {
-  width: 100%;
-  max-width: 460px;
-  background-color: var(--surface-card);
-  border: 1px solid var(--border-light);
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
-}
-
-.admin-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-light);
-}
-
-.admin-modal-header h3 {
-  font-size: 1.12rem;
-}
-
-.admin-modal-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.admin-modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 14px;
-}
-
-@media (max-width: 1180px) {
-  .workout-builder-v2 {
-    grid-template-columns: 1fr;
-  }
-  .plan-context-bar {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (max-width: 960px) {
-  .nav-card {
-    position: static;
-    width: 100%;
-    margin-bottom: 18px;
-  }
-  .nav-buttons {
-    flex-direction: row;
-    overflow-x: auto;
-  }
-  .side-btn {
-    min-width: 210px;
-  }
-  .content-card {
-    margin-left: 0;
-  }
-  .plan-edit-row, .builder-grid-3, .builder-grid-4 {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ==========================================================================
-   ABA 01 — DASHBOARD E DISTRIBUIÇÃO DE PLANOS
-   ========================================================================== */
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.kpi-card {
-  background-color: var(--surface-matte);
-  border: 1.5px solid var(--border-light);
-  border-radius: 16px;
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.kpi-card.highlight {
-  background-color: var(--black-matte);
-  border-color: var(--black-matte);
-  color: #FFFFFF;
-}
-
-.kpi-label {
-  font-size: 0.74rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
-  margin-bottom: 8px;
-}
-
-.kpi-card.highlight .kpi-label {
-  color: #A8AEB9;
-}
-
-.kpi-value {
-  font-size: 1.85rem;
-  font-weight: 900;
-  line-height: 1.1;
-  color: var(--text-primary);
-}
-
-.kpi-card.highlight .kpi-value {
-  color: #FFFFFF;
-}
-
-.kpi-sub {
-  font-size: 0.76rem;
-  color: var(--text-secondary);
-  margin-top: 6px;
-}
-
-.kpi-card.highlight .kpi-sub {
-  color: var(--red-techgym);
-  font-weight: 700;
-}
-
-.dashboard-split-grid {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 20px;
-  align-items: start;
-}
-
-.dash-panel-box {
-  background-color: var(--surface-matte);
-  border: 1.5px solid var(--border-light);
-  border-radius: 16px;
-  padding: 20px;
-}
-
-.dash-panel-box h3 {
-  font-size: 1.05rem;
-  margin-bottom: 4px;
-}
-
-.dash-panel-sub {
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-  margin-bottom: 18px;
-}
-
-.plans-breakdown-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.plan-stat-row {
-  background-color: #FFFFFF;
-  border: 1px solid var(--border-light);
-  border-radius: 12px;
-  padding: 12px 14px;
-}
-
-.plan-stat-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.86rem;
-  margin-bottom: 8px;
-}
-
-.plan-stat-track {
-  width: 100%;
-  height: 8px;
-  background-color: #E5E8EF;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.plan-stat-fill {
-  height: 100%;
-  background-color: var(--red-techgym);
-  border-radius: 999px;
-  transition: width 0.35s ease;
-}
-
-.pending-students-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.pending-student-item {
-  background-color: #FFFFFF;
-  border: 1px solid var(--border-light);
-  border-radius: 12px;
-  padding: 10px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-@media (max-width: 1180px) {
-  .kpi-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .dashboard-split-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 600px) {
-  .kpi-grid {
-    grid-template-columns: 1fr;
-  }
-  .topbar {
-    padding: 10px 16px;
-  }
-  .env-badge {
-    display: none;
-  }
-  .content-card {
-    padding: 20px 16px;
-  }
-}
-
-/* ==========================================================================
-   LOGO VETORIAL, FOCO DO TREINO, CHECKBOX DE ACESSÓRIO E BUSCA POR GRUPO
-   ========================================================================== */
-.brand-svg-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-}
-
-.brand-svg-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background-color: var(--black-matte);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 3px 8px rgba(22, 23, 26, 0.18);
-}
-
-.brand-svg-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
-}
-
-.brand-svg-text strong {
-  font-size: 1.32rem;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  color: var(--black-matte);
-}
-
-.brand-svg-text strong span {
-  color: var(--red-techgym);
-}
-
-.brand-svg-text small {
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  margin-top: 2px;
-}
-
-/* Barra de Nome/Grupamento do Treino Ativo (Aba 02) */
-.division-label-bar {
-  background-color: #FFFFFF;
-  border: 1.5px solid var(--border-light);
-  border-radius: 12px;
-  padding: 12px 14px;
-  margin-bottom: 14px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.division-label-bar label {
-  margin-bottom: 0;
-  white-space: nowrap;
-  color: var(--black-matte);
-}
-
-.division-label-bar input {
-  flex: 1;
-  min-width: 200px;
-  height: 38px;
-}
-
-/* Checkbox e Campo Condicional de Acessório (Aba 04) */
-.accessory-toggle-box {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--border-light);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.checkbox-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  cursor: pointer;
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  text-transform: none;
-  letter-spacing: 0;
-  margin-bottom: 0;
-  user-select: none;
-}
-
-.checkbox-row input[type="checkbox"] {
-  appearance: auto;
-  -webkit-appearance: auto;
-  width: 17px;
-  height: 17px;
-  accent-color: var(--red-techgym);
-  cursor: pointer;
-}
-
-.muscle-group-search-bar {
-  padding: 10px 16px;
-  background-color: var(--surface-matte);
-  border-bottom: 1px solid var(--border-light);
-}
-
-.muscle-group-search-bar input[type="search"] {
-  height: 36px;
-  font-size: 0.82rem;
-}
-
-/* ==========================================================================
-   BARRA DE ABAS DOS TREINOS + BOTÃO SALVAR FICHA EM LOTE
-   ========================================================================== */
-.day-tabs-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-light);
-}
-
-.day-tabs-header .day-tabs-bar {
-  margin-bottom: 0;
-  padding-bottom: 0;
-  border-bottom: none;
-  flex: 1;
-}
-
-.save-plan-batch-btn {
-  white-space: nowrap;
-  transition: all 0.2s ease;
-}
-
-.save-plan-batch-btn.has-changes {
-  background-color: var(--red-techgym);
-  color: #FFFFFF;
-  border-color: var(--red-techgym);
-  box-shadow: 0 4px 12px rgba(214, 36, 42, 0.28);
-}
-
-.save-plan-batch-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-  box-shadow: none;
-}
-
-/* ==========================================================================
-   RESPONSIVIDADE MOBILE COMPLETA — PAINEL ADMIN (TABLET E SMARTPHONE)
-   ========================================================================== */
-@media (max-width: 960px) {
-  .dashboard-shell {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 16px;
-  }
-
-  /* Menu flutuante vira barra horizontal deslizável no topo */
-  .nav-card {
-    position: static;
-    padding: 12px;
-    border-radius: 16px;
-  }
-
-  .nav-section-title {
-    display: none;
-  }
-
-  .nav-buttons {
-    flex-direction: row;
-    overflow-x: auto;
-    gap: 8px;
-    padding-bottom: 4px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .nav-buttons::-webkit-scrollbar {
-    display: none;
-  }
-
-  .side-btn {
-    flex: 0 0 auto;
-    min-width: 148px;
-    padding: 10px 12px;
-  }
-
-  .side-btn-text small {
-    display: none;
-  }
-
-  /* Aba 02: Construtor de Fichas empilhado */
-  .plan-context-bar {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .plan-context-bar button {
-    width: 100%;
-  }
-
-  .workout-builder-v2 {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .library-box {
-    position: static;
-  }
-
-  /* Formulários de 4 colunas viram 2 colunas no tablet */
-  .builder-grid-4 {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-  }
-}
-
-@media (max-width: 640px) {
-  .topbar {
-    padding: 10px 14px;
-  }
-
-  .brand-svg-icon {
-    width: 34px;
-    height: 34px;
-  }
-
-  .brand-svg-text strong {
-    font-size: 1.15rem;
-  }
-
-  .env-badge {
-    display: none;
-  }
-
-  .content-card {
-    padding: 18px 14px;
-    border-radius: 16px;
-  }
-
-  .content-header h2 {
-    font-size: 1.32rem;
-  }
-
-  /* Formulários em coluna única no celular */
-  .builder-grid-4 {
-    grid-template-columns: 1fr;
-  }
-
-  .builder-footer button {
-    width: 100%;
-  }
-
-  /* Barra de busca e título das tabelas empilhados */
-  .table-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-
-  .table-toolbar input[type="search"] {
-    width: 100%;
-    max-width: none;
-  }
-
-  /* Tabelas com rolagem lateral suave e botões compactos */
-  .table-wrapper {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .table-wrapper table {
-    min-width: 540px;
-  }
-
-  .actions-cell {
-    white-space: nowrap;
-  }
-
-  /* Linha de edição de exercício na Aba 02 organizada em grade 2x2 */
-  .day-tabs-header {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .day-tabs-bar {
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    padding-bottom: 4px;
-  }
-
-  .day-tab {
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
-  .save-plan-batch-btn {
-    width: 100%;
-    height: 40px;
-  }
-
-  .division-label-bar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
-
-  .division-label-bar input {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .plan-edit-row {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    padding: 14px 12px;
-    position: relative;
-  }
-
-  /* Nome do aparelho ocupa a linha inteira no topo do card */
-  .plan-edit-row .ex-name-col {
-    grid-column: 1 / -1;
-    padding-right: 36px;
-  }
-
-  /* Campo de observação ocupa a linha inteira na base */
-  .plan-edit-row > div:nth-child(5) {
-    grid-column: 1 / -1;
-  }
-
-  /* Botão remover (X) fixado no canto superior direito do card */
-  .plan-edit-row > button.btn-danger {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-  }
-
-  /* Modais e notificações toast ajustados para tela estreita */
-  .admin-modal-card {
-    width: calc(100% - 24px);
-    padding: 18px 16px;
-    margin: 12px;
-  }
-
-  .admin-modal-actions {
-    flex-direction: column-reverse;
-  }
-
-  .admin-modal-actions button {
-    width: 100%;
-  }
-
-  .toast-container {
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
-    top: auto;
-    max-width: none;
-  }
-
-  .techgym-toast {
-    width: 100%;
-  }
-}
-
-/* ==========================================================================
-   LOG DE AUDITORIA NO HEADER (ANTES -> DEPOIS)
-   ========================================================================== */
 .topbar-actions {
   display: flex;
   align-items: center;
@@ -1264,4 +152,893 @@ tbody tr:hover {
   color: #166534;
   padding: 2px 7px;
   border-radius: 6px;
+}
+
+/* ==========================================================================
+   BLOCO: ESTRUTURA PRINCIPAL, MENU LATERAL E CARDS DE CONTEÚDO
+   ========================================================================== */
+.dashboard-shell {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.nav-card {
+  background-color: var(--surface-white);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
+  position: sticky;
+  top: 84px;
+}
+
+.nav-section-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  padding-left: 6px;
+}
+
+.nav-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.side-btn {
+  width: 100%;
+  height: auto;
+  padding: 12px 14px;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 12px;
+  background-color: transparent;
+  color: var(--text-primary);
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+}
+
+.side-btn:hover {
+  background-color: var(--surface-matte);
+}
+
+.side-btn.active {
+  background-color: var(--black-matte);
+  color: #FFFFFF;
+}
+
+.side-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background-color: var(--surface-matte);
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.side-btn.active .side-num {
+  background-color: var(--red-techgym);
+  color: #FFFFFF;
+}
+
+.side-btn-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.side-btn-text strong {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.side-btn-text small {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.side-btn.active .side-btn-text small {
+  color: #CBD5E1;
+}
+
+.content-card {
+  background-color: var(--surface-white);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.content-header {
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.content-header h2 {
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--black-matte);
+}
+
+.content-header p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* ==========================================================================
+   BLOCO: ABA 01 — DASHBOARD E CARDS DE MÉTRICAS (KPIs)
+   ========================================================================== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  background-color: var(--surface-matte);
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kpi-card.highlight {
+  background-color: var(--black-matte);
+  color: #FFFFFF;
+  border-color: var(--black-matte);
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.kpi-card.highlight .kpi-label {
+  color: #94A3B8;
+}
+
+.kpi-value {
+  font-size: 1.9rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.kpi-sub {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.kpi-card.highlight .kpi-sub {
+  color: #CBD5E1;
+}
+
+.dashboard-split {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 20px;
+}
+
+.dash-box {
+  background-color: var(--surface-white);
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.dash-box h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+
+.plans-breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.plan-stat-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  margin-bottom: 6px;
+}
+
+.plan-stat-track {
+  width: 100%;
+  height: 8px;
+  background-color: var(--surface-matte);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.plan-stat-fill {
+  height: 100%;
+  background-color: var(--red-techgym);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.pending-students-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pending-student-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--surface-matte);
+  border: 1px solid var(--border-light);
+}
+
+/* ==========================================================================
+   BLOCO: ABA 02 — CONSTRUTOR DE FICHAS, GRUPAMENTO E BOTÃO SALVAR LOTE
+   ========================================================================== */
+.plan-context-bar {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr auto;
+  gap: 14px;
+  align-items: end;
+  background-color: var(--surface-matte);
+  padding: 18px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-light);
+  margin-bottom: 20px;
+}
+
+.workout-builder-v2 {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.library-box {
+  background-color: var(--surface-matte);
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  position: sticky;
+  top: 84px;
+}
+
+.library-box h4 {
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+
+.library-items-scroll,
+.templates-scroll {
+  max-height: 250px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lib-item-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background-color: var(--surface-white);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.lib-item-info strong {
+  display: block;
+  font-size: 0.84rem;
+}
+
+.lib-item-info span {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.templates-divider {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-light);
+}
+
+.template-card {
+  background-color: var(--surface-white);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.template-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.template-card p {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.day-editor-box {
+  background-color: var(--surface-white);
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 18px;
+}
+
+.day-tabs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.day-tabs-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.day-tab {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 0.82rem;
+  background-color: var(--surface-matte);
+  color: var(--text-primary);
+  border-color: var(--border-light);
+}
+
+.day-tab.active {
+  background-color: var(--black-matte);
+  color: #FFFFFF;
+  border-color: var(--black-matte);
+}
+
+.save-plan-batch-btn.has-changes {
+  background-color: var(--red-techgym);
+  border-color: var(--red-techgym);
+  color: #FFFFFF;
+}
+
+.division-label-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background-color: var(--surface-matte);
+  border: 1.5px solid var(--border-light);
+}
+
+.division-label-bar label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--black-matte);
+  white-space: nowrap;
+}
+
+.division-label-bar input {
+  height: 36px;
+  font-size: 0.84rem;
+}
+
+.plan-edit-row {
+  display: grid;
+  grid-template-columns: 1.5fr 76px 94px 82px 1.2fr 36px;
+  gap: 10px;
+  align-items: end;
+  padding: 12px;
+  border-radius: 12px;
+  background-color: var(--surface-matte);
+  border: 1px solid var(--border-light);
+  margin-bottom: 10px;
+}
+
+.plan-edit-row input {
+  height: 38px;
+  padding: 0 10px;
+  font-size: 0.84rem;
+}
+
+.inline-field-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+/* ==========================================================================
+   BLOCO: ABAS 03 E 04 — FORMULÁRIOS, TABELAS E APARELHOS POR GRUPO
+   ========================================================================== */
+.builder-box {
+  background-color: var(--surface-matte);
+  padding: 20px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-light);
+  margin-bottom: 24px;
+}
+
+.builder-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.builder-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.accessory-toggle-row {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background-color: var(--surface-white);
+  border: 1.5px solid var(--border-light);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--red-techgym);
+}
+
+.accessory-input-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.table-toolbar h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.table-toolbar input[type="search"] {
+  max-width: 320px;
+  height: 40px;
+}
+
+.table-wrapper {
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--surface-white);
+}
+
+th, td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.88rem;
+}
+
+th {
+  background-color: var(--surface-matte);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.actions-cell {
+  display: flex;
+  gap: 6px;
+}
+
+.grouped-exercises-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.muscle-group-card {
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--surface-white);
+}
+
+.muscle-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background-color: var(--black-matte);
+  color: #FFFFFF;
+}
+
+.muscle-group-header h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.muscle-group-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--red-techgym);
+}
+
+.muscle-group-search-bar {
+  padding: 10px 14px;
+  background-color: var(--surface-matte);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.muscle-group-search-bar input {
+  height: 36px;
+  font-size: 0.84rem;
+}
+
+/* ==========================================================================
+   BLOCO: MODAIS E NOTIFICAÇÕES TOAST
+   ========================================================================== */
+.admin-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(22, 23, 26, 0.58);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.admin-modal-card {
+  width: 100%;
+  max-width: 480px;
+  background-color: var(--surface-white);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+}
+
+.admin-modal-card h3 {
+  font-size: 1.2rem;
+  font-weight: 900;
+  margin-bottom: 16px;
+}
+
+.admin-modal-card .field-group {
+  margin-bottom: 12px;
+}
+
+.admin-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 340px;
+}
+
+.techgym-toast {
+  background-color: var(--black-matte);
+  color: #FFFFFF;
+  padding: 14px 16px;
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  border-left: 4px solid #22C55E;
+}
+
+.techgym-toast.error {
+  border-left-color: var(--red-techgym);
+}
+
+.techgym-toast-body strong {
+  display: block;
+  font-size: 0.88rem;
+}
+
+.techgym-toast-body p {
+  font-size: 0.8rem;
+  color: #CBD5E1;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   BLOCO: RESPONSIVIDADE MOBILE COMPLETA (TABLET E SMARTPHONE)
+   ========================================================================== */
+@media (max-width: 960px) {
+  .dashboard-shell {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .nav-card {
+    position: static;
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .nav-section-title {
+    display: none;
+  }
+
+  .nav-buttons {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .nav-buttons::-webkit-scrollbar {
+    display: none;
+  }
+
+  .side-btn {
+    flex: 0 0 auto;
+    min-width: 148px;
+    padding: 10px 12px;
+  }
+
+  .side-btn-text small {
+    display: none;
+  }
+
+  .dashboard-split {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-context-bar {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .plan-context-bar button {
+    width: 100%;
+  }
+
+  .workout-builder-v2 {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .library-box {
+    position: static;
+  }
+
+  .builder-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 10px 14px;
+  }
+
+  .brand-svg-text strong {
+    font-size: 1.15rem;
+  }
+
+  .env-badge {
+    display: none;
+  }
+
+  .content-card {
+    padding: 18px 14px;
+    border-radius: 16px;
+  }
+
+  .content-header h2 {
+    font-size: 1.32rem;
+  }
+
+  .builder-grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  .builder-footer button {
+    width: 100%;
+  }
+
+  .table-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .table-toolbar input[type="search"] {
+    width: 100%;
+    max-width: none;
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-wrapper table {
+    min-width: 540px;
+  }
+
+  .actions-cell {
+    white-space: nowrap;
+  }
+
+  .day-tabs-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .day-tabs-bar {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+  }
+
+  .day-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .batch-actions-group {
+    width: 100%;
+  }
+
+  .batch-actions-group button {
+    flex: 1;
+    height: 40px;
+  }
+
+  .division-label-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .division-label-bar input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .plan-edit-row {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 14px 12px;
+    position: relative;
+  }
+
+  .plan-edit-row .ex-name-col {
+    grid-column: 1 / -1;
+    padding-right: 36px;
+  }
+
+  .plan-edit-row > div:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+
+  .plan-edit-row > button.btn-danger {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+  }
+
+  .admin-modal-card {
+    width: calc(100% - 24px);
+    padding: 18px 16px;
+    margin: 12px;
+  }
+
+  .admin-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .admin-modal-actions button {
+    width: 100%;
+  }
+
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    top: auto;
+    max-width: none;
+  }
+
+  .techgym-toast {
+    width: 100%;
+  }
 }

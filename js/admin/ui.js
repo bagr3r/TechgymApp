@@ -1,3 +1,6 @@
+/* ==========================================================================
+   BLOCO: UTILITÁRIOS DE SEGURANÇA (ESCAPE HTML)
+   ========================================================================== */
 export function escapeHtml(str) {
   if (!str) return '';
   return String(str)
@@ -8,6 +11,9 @@ export function escapeHtml(str) {
     .replace(/'/g, '&#039;');
 }
 
+/* ==========================================================================
+   BLOCO: NOTIFICAÇÕES TOAST E MODAL DE CONFIRMAÇÃO
+   ========================================================================== */
 export function showToast(title, message, type = 'success') {
   const container = document.getElementById('toast-container');
   if (!container) return;
@@ -59,6 +65,9 @@ export function showConfirmDialog(title, text) {
   });
 }
 
+/* ==========================================================================
+   BLOCO: VALIDAÇÃO DE FORMULÁRIOS E MÁSCARAS (CPF / USUÁRIO / YOUTUBE)
+   ========================================================================== */
 export function setFieldError(inputId, errorElId, message) {
   const input = document.getElementById(inputId);
   const errEl = document.getElementById(errorElId);
@@ -130,6 +139,9 @@ export function isValidYoutubeUrl(url) {
   }
 }
 
+/* ==========================================================================
+   BLOCO: HISTÓRICO DE AUDITORIA NO CABEÇALHO (ANTES -> DEPOIS)
+   ========================================================================== */
 const sessionAuditLogs = [];
 
 export function initAuditLogUI() {

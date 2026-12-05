@@ -1,3 +1,6 @@
+/* ==========================================================================
+   BLOCO: IMPORTAÇÕES E CONSTANTES DE PLANOS
+   ========================================================================== */
 import { supabase } from '../config.js';
 import { escapeHtml } from './ui.js';
 
@@ -9,6 +12,9 @@ export const AVAILABLE_PLANS = [
   'Gympass / TotalPass'
 ];
 
+/* ==========================================================================
+   BLOCO: CÁLCULO E RENDERIZAÇÃO DOS INDICADORES DO DASHBOARD
+   ========================================================================== */
 export async function refreshDashboardMetrics(allStudents, onOpenStudentWorkout) {
   const totalStudents = allStudents.length;
   const kpiTotalEl = document.getElementById('kpi-total-students');
@@ -40,6 +46,7 @@ export async function refreshDashboardMetrics(allStudents, onOpenStudentWorkout)
   if (kpiWithWorkoutEl) kpiWithWorkoutEl.textContent = String(withWorkoutCount);
   if (kpiWithoutSubEl) kpiWithoutSubEl.textContent = `${withoutWorkoutList.length} aguardando ficha`;
 
+  /* Sub-bloco: Distribuição de Planos */
   const planCounts = {};
   AVAILABLE_PLANS.forEach(p => { planCounts[p] = 0; });
   allStudents.forEach(st => {
@@ -84,6 +91,7 @@ export async function refreshDashboardMetrics(allStudents, onOpenStudentWorkout)
     }).join('');
   }
 
+  /* Sub-bloco: Lista de Alunos sem Ficha Montada */
   const pendingListEl = document.getElementById('pending-students-list');
   if (pendingListEl) {
     if (!withoutWorkoutList.length) {

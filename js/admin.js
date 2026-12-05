@@ -1,3 +1,6 @@
+/* ==========================================================================
+   BLOCO: IMPORTAÇÕES E ESTADO GLOBAL DO PAINEL ADMIN
+   ========================================================================== */
 import { checkAuth, logout } from './auth.js';
 import { bindLiveErrorClearing, initAuditLogUI, showConfirmDialog, showToast } from './admin/ui.js';
 import { refreshDashboardMetrics } from './admin/dashboard.js';
@@ -11,6 +14,9 @@ const state = {
   hasUnsavedPlanChanges: false
 };
 
+/* ==========================================================================
+   BLOCO: LIMPEZA DE ERROS INLINE E CONTROLE DE NAVEGAÇÃO ENTRE ABAS
+   ========================================================================== */
 bindLiveErrorClearing([
   ['student-name', 'err-student-name'],
   ['student-username', 'err-student-username'],
@@ -37,7 +43,7 @@ async function switchAdminTab(targetTabId) {
       'Você fez alterações nesta ficha de treino e ainda não clicou em "Salvar Ficha". Deseja descartar as alterações e sair desta aba?'
     );
     if (!discard) return;
-    await workoutBuilder.discardUnsavedChanges();
+    workoutBuilder.discardUnsavedChanges();
   }
 
   document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
@@ -50,6 +56,9 @@ document.querySelectorAll('.side-btn').forEach(btn => {
   btn.addEventListener('click', () => switchAdminTab(btn.dataset.tab));
 });
 
+/* ==========================================================================
+   BLOCO: PROTEÇÃO CONTRA SAÍDA SEM SALVAR E LOGOUT
+   ========================================================================== */
 window.addEventListener('beforeunload', (e) => {
   if (state.hasUnsavedPlanChanges) {
     e.preventDefault();
@@ -70,6 +79,9 @@ document.getElementById('logout-btn')?.addEventListener('click', async (e) => {
   await logout();
 });
 
+/* ==========================================================================
+   BLOCO: INICIALIZAÇÃO DOS MÓDULOS E CARGA INICIAL DE DADOS
+   ========================================================================== */
 const openStudentWorkout = async (studentId) => {
   await switchAdminTab('tab-fichas');
   await workoutBuilder.openForStudent(studentId);

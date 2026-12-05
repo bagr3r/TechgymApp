@@ -1,4 +1,7 @@
-const CACHE_NAME = 'techgym-network-first-v15';
+/* ==========================================================================
+   BLOCO: VERSÃO DO CACHE E ASSETS ESSENCIAIS DO PWA
+   ========================================================================== */
+const CACHE_NAME = 'techgym-network-first-v17';
 
 const CORE_ASSETS = [
   './',
@@ -20,6 +23,9 @@ const CORE_ASSETS = [
   './js/student.js'
 ];
 
+/* ==========================================================================
+   BLOCO: INSTALAÇÃO E LIMPEZA DE CACHES ANTIGOS
+   ========================================================================== */
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
@@ -39,10 +45,12 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/* ==========================================================================
+   BLOCO: ESTRATÉGIA NETWORK-FIRST COM BYPASS PARA SUPABASE
+   ========================================================================== */
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  // Ignora chamadas à API do Supabase para nunca cachear dados antigos
   if (event.request.url.includes('supabase.co')) return;
 
   event.respondWith(

@@ -1,3 +1,6 @@
+/* ==========================================================================
+   BLOCO: IMPORTAÇÕES E REFERÊNCIAS DOM DA ABA DE ALUNOS
+   ========================================================================== */
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js';
 import { normalizeUsernameToEmail, normalizeCpfPassword } from '../auth.js';
 import {
@@ -22,6 +25,9 @@ export function createStudentsManager(state, callbacks) {
     if (editStudentModal) editStudentModal.style.display = 'none';
   };
 
+  /* ==========================================================================
+     BLOCO: RENDERIZAÇÃO DA TABELA E CARREGAMENTO DO BANCO
+     ========================================================================== */
   function renderStudentsTable() {
     if (!studentsList) return;
     const term = searchTerm.trim().toLowerCase();
@@ -98,6 +104,9 @@ export function createStudentsManager(state, callbacks) {
     await callbacks.onStudentsChanged();
   }
 
+  /* ==========================================================================
+     BLOCO: AÇÕES DA TABELA (ABRIR FICHA, ABRIR MODAL EDITAR E EXCLUIR ALUNO)
+     ========================================================================== */
   studentsList?.addEventListener('click', async (e) => {
     const workoutBtn = e.target.closest('[data-workout-id]');
     if (workoutBtn) {
@@ -152,6 +161,9 @@ export function createStudentsManager(state, callbacks) {
     }
   });
 
+  /* ==========================================================================
+     BLOCO: FORMULÁRIOS DE CADASTRO E EDIÇÃO DE ALUNO
+     ========================================================================== */
   studentCpfInput?.addEventListener('input', (e) => {
     e.target.value = formatCpfMask(e.target.value);
   });

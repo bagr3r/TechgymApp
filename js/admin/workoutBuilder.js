@@ -1,3 +1,6 @@
+/* ==========================================================================
+   BLOCO: IMPORTAÇÕES E CONFIGURAÇÃO DE DIVISÕES
+   ========================================================================== */
 import { supabase } from '../config.js';
 import { escapeHtml, showToast, showConfirmDialog, recordAuditLog } from './ui.js';
 
@@ -10,10 +13,14 @@ const SPLIT_DAYS = {
 };
 
 export function createWorkoutBuilder(state, callbacks) {
+  /* ==========================================================================
+     BLOCO: REFERÊNCIAS DOM E ESTADO EM MEMÓRIA DO CONSTRUTOR
+     ========================================================================== */
   const planStudentSelect = document.getElementById('plan-student');
   const planSplitSelect = document.getElementById('plan-split-type');
   const saveTemplateBtn = document.getElementById('save-as-template-btn');
   const saveWorkoutBatchBtn = document.getElementById('save-workout-batch-btn');
+  const cancelWorkoutBatchBtn = document.getElementById('cancel-workout-batch-btn');
   const catalogSearchInput = document.getElementById('catalog-search');
   const catalogItemsList = document.getElementById('catalog-items-list');
   const templatesSearchInput = document.getElementById('templates-search');
@@ -34,6 +41,9 @@ export function createWorkoutBuilder(state, callbacks) {
   let catalogSearchTerm = '';
   let templatesSearchTerm = '';
 
+  /* ==========================================================================
+     BLOCO: CONTROLE DE ALTERAÇÕES NÃO SALVAS E SNAPSHOT ORIGINAL
+     ========================================================================== */
   function getSelectedStudentName() {
     const opt = planStudentSelect?.selectedOptions?.[0];
     return opt && opt.value ? opt.textContent.trim() : 'Aluno';
@@ -41,10 +51,15 @@ export function createWorkoutBuilder(state, callbacks) {
 
   function setUnsavedState(isDirty) {
     state.hasUnsavedPlanChanges = isDirty;
+
+    if (cancelWorkoutBatchBtn) {
+      cancelWorkoutBatchBtn.style.display = isDirty ? 'inline-flex' : 'none';
+    }
+
     if (!saveWorkoutBatchBtn) return;
 
     const hasStudent = Boolean(planStudentSelect?.value);
-    saveWorkoutBatchBtn.disabled = !hasStudent;
+    saveWorkoutBatchBtn.disabled = !hasStudent || !isDirty;
 
     if (isDirty) {
       saveWorkoutBatchBtn.classList.add('has-changes');
@@ -55,6 +70,17 @@ export function createWorkoutBuilder(state, callbacks) {
     }
   }
 
+  function restoreFromOriginalSnapshot() {
+    currentStudentPlans = JSON.parse(JSON.stringify(originalStudentPlans));
+    deletedPlanIds = [];
+    setUnsavedState(false);
+    renderDayTabs();
+    renderDayEditor();
+  }
+
+  /* ==========================================================================
+     BLOCO: RENDERIZAÇÃO DAS ABAS DO DIA, GRUPAMENTO E EDITOR DE EXERCÍCIOS
+     ========================================================================== */
   function getActiveDivisionLabel() {
     const existing = currentStudentPlans.find(p => p.division === activeDay && p.division_label);
     return existing ? existing.division_label : '';
@@ -124,7 +150,10 @@ export function createWorkoutBuilder(state, callbacks) {
       return `
         <div class="plan-edit-row" data-item-id="${item.id}">
           <div class="ex-name-col">
-            <span class="badge badge-dark" style="margin-bottom:4px;">Máq. #${escapeHtml(ex?.machine_number || '—')}</span>
+            <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
+              <span class="badge badge-dark">Máq. #${escapeHtml(ex?.machine_number || '—')}</span>
+              ${item.isNew ? '<span class="badge badge-red">Novo (não salvo)</span>' : ''}
+            </div>
             <strong>${escapeHtml(ex?.name || 'Exercício')}</strong>
             ${ex?.equipment_notes ? `<small style="display:block; color:var(--red-techgym); font-weight:600; font-size:0.72rem; margin-top:2px;">Usar: ${escapeHtml(ex.equipment_notes)}</small>` : ''}
           </div>
@@ -150,6 +179,9 @@ export function createWorkoutBuilder(state, callbacks) {
     }).join('');
   }
 
+  /* ==========================================================================
+     BLOCO: BIBLIOTECA LATERAL (BUSCA DE APARELHOS E MODELOS PRONTOS)
+     ========================================================================== */
   function renderCatalogList() {
     if (!catalogItemsList) return;
     const term = catalogSearchTerm.trim();
@@ -231,6 +263,9 @@ export function createWorkoutBuilder(state, callbacks) {
     });
   }
 
+  /* ==========================================================================
+     BLOCO: MANIPULAÇÃO EM MEMÓRIA (CARREGAR, ADICIONAR, IMPORTAR E REMOVER)
+     ========================================================================== */
   async function loadStudentPlans(studentId) {
     if (dayExercisesEditor) {
       dayExercisesEditor.innerHTML = '<div class="empty-state">Carregando exercícios...</div>';
@@ -259,7 +294,6 @@ export function createWorkoutBuilder(state, callbacks) {
     renderDayEditor();
   }
 
-  // Adiciona o exercício APENAS em memória (só vai para o banco ao clicar em Salvar Ficha)
   function stageAddExercise(exerciseId) {
     const studentId = planStudentSelect?.value;
     if (!studentId) {
@@ -297,7 +331,6 @@ export function createWorkoutBuilder(state, callbacks) {
     renderDayEditor();
   }
 
-  // Importa modelo APENAS em memória até clicar em Salvar Ficha
   async function stageTemplateToStudent(templateId, splitType) {
     const studentId = planStudentSelect?.value;
     if (!studentId) {
@@ -308,11 +341,11 @@ export function createWorkoutBuilder(state, callbacks) {
     if (currentStudentPlans.length > 0) {
       const ok = await showConfirmDialog(
         'Substituir Ficha Atual?',
-        'Este aluno já possui exercícios. Deseja substituir em memória pelo modelo (será gravado ao clicar em Salvar Ficha)?'
+        'Este aluno já possui exercícios. Deseja substituir em memória pelo modelo (só será gravado ao clicar em Salvar Ficha)?'
       );
       if (!ok) return;
-      currentStudentPlans.forEach(p => {
-        if (!p.isNew) deletedPlanIds.push(p.id);
+      originalStudentPlans.forEach(p => {
+        if (!deletedPlanIds.includes(p.id)) deletedPlanIds.push(p.id);
       });
     }
 
@@ -356,6 +389,9 @@ export function createWorkoutBuilder(state, callbacks) {
     renderDayEditor();
   }
 
+  /* ==========================================================================
+     BLOCO: EVENTOS DE EDIÇÃO, CANCELAR E SALVAR FICHA EM LOTE NO SUPABASE
+     ========================================================================== */
   dayExercisesEditor?.addEventListener('input', (e) => {
     const row = e.target.closest('.plan-edit-row');
     const field = e.target.dataset.field;
@@ -372,7 +408,6 @@ export function createWorkoutBuilder(state, callbacks) {
     setUnsavedState(true);
   });
 
-  // Remove item APENAS em memória (só deleta do banco ao clicar em Salvar Ficha)
   dayExercisesEditor?.addEventListener('click', (e) => {
     const delBtn = e.target.closest('[data-delete-item]');
     if (!delBtn) return;
@@ -381,7 +416,7 @@ export function createWorkoutBuilder(state, callbacks) {
     const target = currentStudentPlans.find(p => String(p.id) === itemId);
     if (!target) return;
 
-    if (!target.isNew) {
+    if (!target.isNew && !deletedPlanIds.includes(target.id)) {
       deletedPlanIds.push(target.id);
     }
 
@@ -391,7 +426,17 @@ export function createWorkoutBuilder(state, callbacks) {
     renderDayEditor();
   });
 
-  // Salva todas as inserções, atualizações e exclusões no Supabase de uma única vez
+  cancelWorkoutBatchBtn?.addEventListener('click', async () => {
+    const ok = await showConfirmDialog(
+      'Cancelar Alterações?',
+      'Deseja descartar todos os exercícios adicionados e edições feitas desde o último salvamento?'
+    );
+    if (!ok) return;
+
+    restoreFromOriginalSnapshot();
+    showToast('Alterações Canceladas', 'A ficha voltou ao último estado salvo.', 'success');
+  });
+
   saveWorkoutBatchBtn?.addEventListener('click', async () => {
     const studentId = planStudentSelect?.value;
     if (!studentId) {
@@ -406,7 +451,6 @@ export function createWorkoutBuilder(state, callbacks) {
     const logsToRecord = [];
 
     try {
-      // 1. Registra no log itens removidos e executa DELETE em lote
       if (deletedPlanIds.length > 0) {
         deletedPlanIds.forEach(delId => {
           const oldItem = originalStudentPlans.find(o => String(o.id) === String(delId));
@@ -428,7 +472,6 @@ export function createWorkoutBuilder(state, callbacks) {
         if (delErr) throw delErr;
       }
 
-      // 2. Insere novos exercícios adicionados na sessão
       const newItems = currentStudentPlans.filter(p => p.isNew);
       if (newItems.length > 0) {
         const insertPayload = newItems.map(item => ({
@@ -458,7 +501,6 @@ export function createWorkoutBuilder(state, callbacks) {
         });
       }
 
-      // 3. Atualiza exercícios já existentes que sofreram alteração
       const existingItems = currentStudentPlans.filter(p => !p.isNew);
       const updatePromises = [];
 
@@ -467,14 +509,14 @@ export function createWorkoutBuilder(state, callbacks) {
         const ex = Array.isArray(item.exercises) ? item.exercises[0] : item.exercises;
 
         if (orig) {
-          const changedFields = [];
-          if (orig.sets !== item.sets) changedFields.push(`Séries: ${orig.sets} → ${item.sets}`);
-          if (orig.reps !== item.reps) changedFields.push(`Reps: ${orig.reps} → ${item.reps}`);
-          if (orig.rest_seconds !== item.rest_seconds) changedFields.push(`Descanso: ${orig.rest_seconds}s → ${item.rest_seconds}s`);
-          if ((orig.notes || '') !== (item.notes || '')) changedFields.push(`Obs: "${orig.notes || '—'}" → "${item.notes || '—'}"`);
-          if ((orig.division_label || '') !== (item.division_label || '')) changedFields.push(`Grupamento: "${orig.division_label || '—'}" → "${item.division_label || '—'}"`);
+          const changed =
+            orig.sets !== item.sets ||
+            orig.reps !== item.reps ||
+            orig.rest_seconds !== item.rest_seconds ||
+            (orig.notes || '') !== (item.notes || '') ||
+            (orig.division_label || '') !== (item.division_label || '');
 
-          if (changedFields.length > 0) {
+          if (changed) {
             logsToRecord.push({
               where: `Ficha: ${studentName} (Treino ${item.division})`,
               what: `Editado: ${ex?.name || 'Exercício'}`,
@@ -515,6 +557,9 @@ export function createWorkoutBuilder(state, callbacks) {
     }
   });
 
+  /* ==========================================================================
+     BLOCO: LISTENERS DE CONTEXTO (ALUNO, DIVISÃO, GRUPAMENTO E MODELOS)
+     ========================================================================== */
   divisionLabelInput?.addEventListener('input', () => {
     const newLabel = divisionLabelInput.value.trim() || null;
     currentStudentPlans
@@ -547,7 +592,7 @@ export function createWorkoutBuilder(state, callbacks) {
     if (state.hasUnsavedPlanChanges) {
       const discard = await showConfirmDialog(
         'Alterações Não Salvas',
-        'Você modificou a ficha deste aluno e ainda não salvou. Deseja trocar de aluno e descartar?'
+        'Você adicionou ou editou exercícios nesta ficha e ainda não clicou em "Salvar Ficha". Deseja descartar essas alterações?'
       );
       if (!discard) {
         planStudentSelect.value = lastSelectedStudentId;
@@ -644,11 +689,8 @@ export function createWorkoutBuilder(state, callbacks) {
       }
       await loadStudentPlans(studentId);
     },
-    discardUnsavedChanges: async () => {
-      setUnsavedState(false);
-      if (planStudentSelect?.value) {
-        await loadStudentPlans(planStudentSelect.value);
-      }
+    discardUnsavedChanges: () => {
+      restoreFromOriginalSnapshot();
     },
     clearIfDeletedStudent: (studentId) => {
       if (planStudentSelect?.value === studentId) {
