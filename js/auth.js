@@ -2,6 +2,7 @@
    BLOCO: IMPORTAÇÃO DOS SUBMÓDULOS DE AUTENTICAÇÃO E INTERFACE DE LOGIN
    ========================================================================== */
 import {
+  isEmailIdentifier,
   normalizeUsernameToEmail,
   normalizeCpfPassword,
   formatCpfMask,
@@ -38,7 +39,7 @@ export {
 };
 
 /* ==========================================================================
-   BLOCO: ORQUESTRAÇÃO, MÁSCARA E VALIDAÇÃO EM TEMPO REAL DA TELA DE LOGIN
+   BLOCO: ORQUESTRAÇÃO, MÁSCARA CONDICIONAL E VALIDAÇÃO DO LOGIN
    ========================================================================== */
 async function initLoginPage() {
   const loginForm = document.getElementById('login-form');
@@ -69,7 +70,7 @@ async function initLoginPage() {
     const rawPassword = passwordInput ? passwordInput.value : '';
 
     const userCheck = validateUsernameField(rawUsername);
-    const cpfCheck = validateCpfField(rawPassword);
+    const cpfCheck = validateCpfField(rawPassword, rawUsername);
 
     if (forceShowErrors || touched.username) {
       setFieldError(usernameInput, errUsername, userCheck.valid ? '' : userCheck.message);
@@ -86,13 +87,17 @@ async function initLoginPage() {
     setSubmitButtonEnabled(loginBtn, userCheck.valid && cpfCheck.valid);
   }
 
-  // Validação do campo Usuário
   usernameInput?.addEventListener('input', () => {
+    const currentUser = usernameInput.value;
+    if (!isEmailIdentifier(currentUser) && passwordInput && passwordInput.value) {
+      passwordInput.value = formatCpfMask(passwordInput.value);
+    }
+
     if (touched.username) {
       syncFormValidationState(false);
     } else {
       setFieldError(usernameInput, errUsername, '');
-      const { isValid } = validateLoginInputs(usernameInput.value, passwordInput?.value || '');
+      const { isValid } = validateLoginInputs(currentUser, passwordInput?.value || '');
       setSubmitButtonEnabled(loginBtn, isValid);
     }
   });
@@ -102,20 +107,21 @@ async function initLoginPage() {
     syncFormValidationState(false);
   });
 
-  // Máscara automática e validação do campo CPF
   passwordInput?.addEventListener('input', () => {
-    passwordInput.value = formatCpfMask(passwordInput.value);
+    const currentUser = usernameInput?.value || '';
 
-    // Se já completou os 14 caracteres da máscara, valida imediatamente mesmo antes do blur
-    if (passwordInput.value.length === 14) {
-      touched.password = true;
+    if (!isEmailIdentifier(currentUser)) {
+      passwordInput.value = formatCpfMask(passwordInput.value);
+      if (passwordInput.value.length === 14) {
+        touched.password = true;
+      }
     }
 
     if (touched.password) {
       syncFormValidationState(false);
     } else {
       setFieldError(passwordInput, errPassword, '');
-      const { isValid } = validateLoginInputs(usernameInput?.value || '', passwordInput.value);
+      const { isValid } = validateLoginInputs(currentUser, passwordInput.value);
       setSubmitButtonEnabled(loginBtn, isValid);
     }
   });
@@ -125,7 +131,6 @@ async function initLoginPage() {
     syncFormValidationState(false);
   });
 
-  // Envio do formulário somente quando Usuário e CPF estiverem válidos
   loginForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     touched.username = true;

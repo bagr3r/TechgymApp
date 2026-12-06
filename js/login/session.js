@@ -2,7 +2,11 @@
    BLOCO: IMPORTAÇÕES E REDIRECIONAMENTO POR PERFIL (ROLE)
    ========================================================================== */
 import { supabase } from '../config.js';
-import { normalizeUsernameToEmail, normalizeCpfPassword } from './validation.js';
+import {
+  isEmailIdentifier,
+  normalizeUsernameToEmail,
+  normalizeCpfPassword
+} from './validation.js';
 
 export function redirectByRole(role) {
   window.location.replace(role === 'admin' ? './admin.html' : './aluno.html');
@@ -33,11 +37,17 @@ export async function redirectIfAuthenticated() {
 }
 
 /* ==========================================================================
-   BLOCO: AUTENTICAÇÃO VIA SUPABASE AUTH E LEITURA DE PERFIL
+   BLOCO: AUTENTICAÇÃO VIA SUPABASE AUTH (E-MAIL ADMIN OU USUÁRIO/CPF)
    ========================================================================== */
 export async function authenticateWithCredentials(username, cpf) {
-  const email = normalizeUsernameToEmail(username);
-  const password = normalizeCpfPassword(cpf);
+  const trimmedUser = username.trim();
+  const isAdminEmail = isEmailIdentifier(trimmedUser);
+  const email = isAdminEmail
+    ? trimmedUser.toLowerCase()
+    : normalizeUsernameToEmail(trimmedUser);
+  const password = isAdminEmail
+    ? cpf.trim()
+    : normalizeCpfPassword(cpf);
 
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {

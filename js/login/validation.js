@@ -1,13 +1,21 @@
 /* ==========================================================================
-   BLOCO: CONSTANTES E NORMALIZAÇÃO DE CREDENCIAIS (USUÁRIO E CPF)
+   BLOCO: CONSTANTES E NORMALIZAÇÃO DE CREDENCIAIS (USUÁRIO/E-MAIL E CPF/SENHA)
    ========================================================================== */
 const AUTH_DOMAIN = 'aluno.techgym.com.br';
 
+export function isEmailIdentifier(identifier) {
+  return identifier.trim().includes('@');
+}
+
 export function normalizeUsernameToEmail(username) {
-  const cleanUser = username
+  const trimmed = username.trim();
+  if (isEmailIdentifier(trimmed)) {
+    return trimmed.toLowerCase();
+  }
+
+  const cleanUser = trimmed
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .trim()
     .toLowerCase()
     .replace(/\s+/g, '.')
     .replace(/[^a-z0-9._-]/g, '');
@@ -52,7 +60,7 @@ export function isValidCpfDigits(cpf) {
 }
 
 /* ==========================================================================
-   BLOCO: VALIDAÇÃO DO FORMATO DO USUÁRIO (PRIMEIRO.ULTIMO) E DO CPF
+   BLOCO: VALIDAÇÃO DO IDENTIFICADOR (NOME.SOBRENOME OU E-MAIL ADMIN) E SENHA
    ========================================================================== */
 export function validateUsernameField(rawUsername) {
   const trimmed = rawUsername.trim();
@@ -60,7 +68,19 @@ export function validateUsernameField(rawUsername) {
     return { valid: false, message: 'Informe seu usuário no formato Nome.Sobrenome.' };
   }
 
-  // Aceita letras (com ou sem acento) separadas por um único ponto: ex. João.Silva
+  // Exceção para login administrativo legado/direto via e-mail
+  if (isEmailIdentifier(trimmed)) {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (!emailPattern.test(trimmed)) {
+      return {
+        valid: false,
+        message: 'E-mail inválido. Verifique o endereço informado.'
+      };
+    }
+    return { valid: true, message: '' };
+  }
+
+  // Padrão de usuário de aluno: primeiro e último nome separados por ponto (Ex: João.Silva)
   const usernamePattern = /^[A-Za-zÀ-ÖØ-öø-ÿ]{2,}\.[A-Za-zÀ-ÖØ-öø-ÿ]{2,}$/;
   if (!usernamePattern.test(trimmed)) {
     return {
@@ -72,15 +92,26 @@ export function validateUsernameField(rawUsername) {
   return { valid: true, message: '' };
 }
 
-export function validateCpfField(rawCpf) {
-  const trimmed = rawCpf.trim();
-  const digits = normalizeCpfPassword(trimmed);
-
+export function validateCpfField(rawPassword, rawUsername = '') {
+  const trimmed = rawPassword.trim();
   if (!trimmed) {
     return { valid: false, message: 'Informe seu CPF cadastrado.' };
   }
 
+  // Se o identificador for e-mail de admin, aceita senha forte sem aplicar máscara/dígitos de CPF
+  if (isEmailIdentifier(rawUsername)) {
+    if (trimmed.length < 6) {
+      return {
+        valid: false,
+        message: 'Informe uma senha válida.'
+      };
+    }
+    return { valid: true, message: '' };
+  }
+
+  const digits = normalizeCpfPassword(trimmed);
   const maskPattern = /^\d{3}\.\d{3}\.\d{3}-\d{2}$/;
+
   if (!maskPattern.test(trimmed) || digits.length !== 11) {
     return {
       valid: false,
@@ -100,7 +131,7 @@ export function validateCpfField(rawCpf) {
 
 export function validateLoginInputs(rawUsername, rawPassword) {
   const userResult = validateUsernameField(rawUsername);
-  const cpfResult = validateCpfField(rawPassword);
+  const cpfResult = validateCpfField(rawPassword, rawUsername);
 
   return {
     isValid: userResult.valid && cpfResult.valid,
