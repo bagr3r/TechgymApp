@@ -1,18 +1,21 @@
 /* ==========================================================================
-   BLOCO: ESTRUTURA BASE E CABEÇALHO SUPERIOR INSTITUCIONAL (PADRÃO ADMIN)
+   BLOCO: FUNDO PRETO COM VERMELHO E CABEÇALHO SUPERIOR INSTITUCIONAL
    ========================================================================== */
 body.login-page {
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg-page);
+  background-color: #16171A;
+  background-image:
+    radial-gradient(circle at top right, rgba(225, 29, 42, 0.20), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(225, 29, 42, 0.08), transparent 50%);
 }
 
 .login-topbar {
   width: 100%;
-  background-color: var(--header-surface);
-  border-bottom: 1px solid var(--header-border);
+  background-color: #E2E8F0;
+  border-bottom: 1px solid #CBD5E1;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -21,7 +24,7 @@ body.login-page {
 .login-topbar-inner {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 14px 24px;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -36,8 +39,8 @@ body.login-page {
 
 .header-divider {
   width: 1px;
-  height: 30px;
-  background-color: var(--header-border);
+  height: 28px;
+  background-color: #CBD5E1;
 }
 
 .header-page-identity {
@@ -46,7 +49,7 @@ body.login-page {
 }
 
 .header-page-kicker {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -54,74 +57,74 @@ body.login-page {
 }
 
 .header-page-title {
-  font-size: 0.96rem;
+  font-size: 0.92rem;
   font-weight: 800;
   color: var(--black-matte);
 }
 
 /* ==========================================================================
-   BLOCO: CONTAINER PRINCIPAL E CARD INSTITUCIONAL DO LOGIN
+   BLOCO: CONTAINER PRINCIPAL E CARD DO FORMULÁRIO DE LOGIN
    ========================================================================== */
 .login-main {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 28px 16px calc(28px + env(safe-area-inset-bottom));
+  padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
 }
 
 .login-card {
   width: 100%;
-  max-width: 480px;
-  background-color: var(--surface-white);
-  border: 1px solid var(--border-light);
+  max-width: 420px;
+  background-color: #FFFFFF;
+  border: 1px solid #CBD5E1;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
 }
 
 .login-card-header {
-  padding: 18px 24px;
-  background-color: var(--header-surface);
-  border-bottom: 1px solid var(--header-border);
+  padding: 16px 20px;
+  background-color: #E2E8F0;
+  border-bottom: 1px solid #CBD5E1;
 }
 
 .login-card-header h1 {
-  font-size: 1.32rem;
+  font-size: 1.2rem;
   font-weight: 900;
   letter-spacing: -0.02em;
   color: var(--black-matte);
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 .login-card-header p {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--text-secondary);
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 .login-card-body {
-  padding: 24px;
+  padding: 20px;
 }
 
 .login-footer {
-  padding: 13px 24px;
-  background-color: var(--surface-matte);
-  border-top: 1px solid var(--border-light);
+  padding: 12px 20px;
+  background-color: #F8FAFC;
+  border-top: 1px solid #E2E8F0;
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   color: var(--text-secondary);
 }
 
 /* ==========================================================================
-   BLOCO: MODAL DE ALERTA DE USUÁRIO NÃO CADASTRADO (PADRÃO ADMIN)
+   BLOCO: MODAL DE USUÁRIO NÃO CADASTRADO
    ========================================================================== */
 .login-modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background-color: rgba(15, 23, 42, 0.55);
+  background-color: rgba(15, 23, 42, 0.65);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -131,12 +134,12 @@ body.login-page {
 
 .login-modal-card {
   width: 100%;
-  max-width: 440px;
-  background-color: var(--surface-white);
-  border: 1px solid var(--header-border);
+  max-width: 430px;
+  background-color: #FFFFFF;
+  border: 1px solid #CBD5E1;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.4);
 }
 
 .login-modal-header {
@@ -144,27 +147,27 @@ body.login-page {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 20px;
-  background-color: var(--header-surface);
-  border-bottom: 1px solid var(--header-border);
+  padding: 14px 18px;
+  background-color: #E2E8F0;
+  border-bottom: 1px solid #CBD5E1;
 }
 
 .login-modal-header h3 {
-  font-size: 1.08rem;
+  font-size: 1.02rem;
   font-weight: 900;
   color: var(--black-matte);
   margin-top: 4px;
 }
 
 .login-modal-body {
-  padding: 20px;
+  padding: 18px;
 }
 
 .login-modal-body p {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: var(--text-primary);
-  line-height: 1.55;
-  margin-bottom: 20px;
+  line-height: 1.5;
+  margin-bottom: 18px;
 }
 
 .login-modal-actions {

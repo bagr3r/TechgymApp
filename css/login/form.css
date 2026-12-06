@@ -1,51 +1,76 @@
 /* ==========================================================================
-   BLOCO: ESTRUTURA DO FORMULÁRIO, CAMPO DE CPF E BOTÃO DE VISIBILIDADE
+   BLOCO: FORMULÁRIO COMPACTO E CAMPOS DE ENTRADA
    ========================================================================== */
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
+}
+
+.login-form .field-group label {
+  font-size: 0.78rem;
 }
 
 .login-form input {
-  height: 44px;
-  font-size: 0.94rem;
+  height: 38px;
+  padding: 0 12px;
+  font-size: 0.86rem;
+  border-radius: 8px;
 }
 
+/* ==========================================================================
+   BLOCO: CAMPO DE CPF COM ÍCONE DE OLHO COLADO À DIREITA
+   ========================================================================== */
 .password-field {
   position: relative;
-  display: flex;
-  align-items: center;
+  display: block;
+  width: 100%;
 }
 
 .password-field input {
-  padding-right: 46px;
+  width: 100%;
+  padding-right: 38px;
 }
 
 .btn-toggle-pass {
   position: absolute;
-  right: 6px;
-  width: 34px;
-  min-height: 34px;
-  height: 34px;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
   padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--text-secondary);
   background-color: transparent;
   border: none;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 
-.btn-toggle-pass:hover {
-  background-color: var(--surface-matte);
+.btn-toggle-pass:hover:not(:disabled) {
+  background-color: #F1F5F9;
   color: var(--black-matte);
+  transform: translateY(-50%);
+}
+
+/* ==========================================================================
+   BLOCO: AÇÕES DO FORMULÁRIO (BOTÃO ALINHADO À DIREITA)
+   ========================================================================== */
+.login-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
 }
 
 .btn-login {
-  width: 100%;
-  margin-top: 4px;
-  min-height: 44px;
-  height: 44px;
-  font-size: 0.92rem;
+  width: auto;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 18px;
+  font-size: 0.86rem;
   font-weight: 800;
-  border-radius: 10px;
+  border-radius: 8px;
 }

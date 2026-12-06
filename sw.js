@@ -1,7 +1,7 @@
 /* ==========================================================================
    BLOCO: VERSÃO DO CACHE E LISTA DE ARQUIVOS DO APLICATIVO (PWA)
    ========================================================================== */
-const CACHE_NAME = 'techgym-network-first-v31';
+const CACHE_NAME = 'techgym-network-first-v32';
 const APP_ASSETS = [
   './',
   './index.html',

@@ -1,9 +1,9 @@
 /* ==========================================================================
-   BLOCO: ADAPTAÇÕES RESPONSIVAS MOBILE (<= 768px) — TELA DE LOGIN
+   BLOCO: REGRAS RESPONSIVAS MOBILE (<= 768px) — TELA DE LOGIN
    ========================================================================== */
 @media (max-width: 768px) {
   .login-topbar-inner {
-    padding: 12px 14px;
+    padding: 10px 14px;
   }
 
   .brand-main {
@@ -28,30 +28,30 @@
   }
 
   .login-card-header {
-    padding: 15px 18px;
+    padding: 14px 16px;
   }
 
   .login-card-header h1 {
-    font-size: 1.16rem;
+    font-size: 1.12rem;
   }
 
   .login-card-body {
-    padding: 18px;
+    padding: 16px;
   }
 
-  /* Evita zoom automático no iOS Safari mantendo font-size >= 16px no mobile */
   .login-form input {
-    font-size: 1rem;
-    height: 46px;
+    height: 40px;
+    font-size: 0.95rem;
   }
 
   .btn-login {
-    min-height: 46px;
-    height: 46px;
+    min-height: 40px;
+    height: 40px;
+    padding: 0 18px;
   }
 
   .login-footer {
-    padding: 12px 18px;
+    padding: 11px 16px;
   }
 
   .login-modal-overlay {
