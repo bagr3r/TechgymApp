@@ -92,11 +92,17 @@ export function createExercisesManager(state, callbacks) {
       );
 
       return `
-        <div class="muscle-group-block" style="margin-bottom: 22px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; padding-bottom:6px; border-bottom:2px solid var(--black-matte);">
-            <h4 style="margin:0; font-size:0.98rem; text-transform:uppercase; letter-spacing:0.03em;">${escapeHtml(groupName)}</h4>
+        <section class="muscle-group-card">
+          <header class="muscle-group-header">
+            <div class="muscle-group-title-wrap">
+              <span class="muscle-group-accent" aria-hidden="true"></span>
+              <div>
+                <h4 class="muscle-group-title">${escapeHtml(groupName)}</h4>
+                <span class="muscle-group-sub">Grupamento muscular cadastrado</span>
+              </div>
+            </div>
             <span class="badge badge-dark">${items.length} ${items.length === 1 ? 'aparelho' : 'aparelhos'}</span>
-          </div>
+          </header>
 
           <div class="table-responsive">
             <table class="data-table">
@@ -105,7 +111,7 @@ export function createExercisesManager(state, callbacks) {
                   <th style="width:110px;">Máquina</th>
                   <th>Exercício</th>
                   <th>Acessório / Obs.</th>
-                  <th style="width:170px;">Ações</th>
+                  <th style="width:180px;">Ações</th>
                 </tr>
               </thead>
               <tbody>
@@ -114,9 +120,9 @@ export function createExercisesManager(state, callbacks) {
                     <td><span class="badge badge-red">#${escapeHtml(ex.machine_number)}</span></td>
                     <td>
                       <strong>${escapeHtml(ex.name)}</strong>
-                      ${ex.video_url ? `<div><a href="${escapeHtml(ex.video_url)}" target="_blank" rel="noopener" style="font-size:0.75rem; color:var(--red-techgym); font-weight:700;">Ver vídeo ↗</a></div>` : ''}
+                      ${ex.video_url ? `<div style="margin-top:3px;"><a href="${escapeHtml(ex.video_url)}" target="_blank" rel="noopener" style="font-size:0.76rem; color:var(--red-techgym); font-weight:700;">Ver demonstração ↗</a></div>` : ''}
                     </td>
-                    <td>${ex.equipment_notes ? `<span class="badge">${escapeHtml(ex.equipment_notes)}</span>` : '<span style="color:var(--text-secondary); font-size:0.8rem;">Padrão</span>'}</td>
+                    <td>${ex.equipment_notes ? `<span class="badge">${escapeHtml(ex.equipment_notes)}</span>` : '<span class="text-muted-sm">Padrão</span>'}</td>
                     <td class="actions-cell">
                       <button type="button" class="btn-sm btn-outline" data-edit-ex="${ex.id}">Editar</button>
                       <button type="button" class="btn-sm btn-danger" data-delete-ex="${ex.id}">Excluir</button>
@@ -126,7 +132,7 @@ export function createExercisesManager(state, callbacks) {
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
       `;
     }).join('');
   }

@@ -27,7 +27,6 @@ export function createWorkoutBuilder(state, callbacks) {
      ========================================================================== */
   const searchInput = document.getElementById('fichas-student-search');
   const statusFilter = document.getElementById('filter-plan-status');
-  const monthFilter = document.getElementById('filter-plan-month');
   const splitFilter = document.getElementById('filter-plan-split');
   const studentsListEl = document.getElementById('fichas-students-list');
   const previewPanelEl = document.getElementById('workout-preview-panel');
@@ -107,20 +106,17 @@ export function createWorkoutBuilder(state, callbacks) {
 
     const nameTerm = (searchInput?.value || '').trim().toLowerCase();
     const statusVal = statusFilter?.value || 'all';
-    const monthVal = monthFilter?.value || 'all';
     const splitVal = splitFilter?.value || 'all';
 
     const enriched = state.allStudents.map(st => {
       const planInfo = allPlansByStudent[st.id];
       const hasPlan = Boolean(planInfo && planInfo.items.length > 0);
       const createdAt = planInfo?.earliestCreatedAt ? new Date(planInfo.earliestCreatedAt) : null;
-      const monthStr = createdAt ? String(createdAt.getMonth() + 1).padStart(2, '0') : null;
       return {
         ...st,
         hasPlan,
         planInfo,
-        createdAt,
-        monthStr
+        createdAt
       };
     });
 
@@ -128,7 +124,6 @@ export function createWorkoutBuilder(state, callbacks) {
       if (nameTerm && !(st.full_name || '').toLowerCase().includes(nameTerm)) return false;
       if (statusVal === 'pending' && st.hasPlan) return false;
       if (statusVal === 'has_plan' && !st.hasPlan) return false;
-      if (monthVal !== 'all' && (!st.hasPlan || st.monthStr !== monthVal)) return false;
       if (splitVal !== 'all' && (!st.hasPlan || st.planInfo.splitType !== splitVal)) return false;
       return true;
     });
@@ -171,9 +166,7 @@ export function createWorkoutBuilder(state, callbacks) {
               ${statusHtml}
             </div>
           </div>
-          <button type="button" class="btn-sm ${st.hasPlan ? 'btn-dark' : 'btn-primary'}" data-open-modal-student="${st.id}">
-            ${st.hasPlan ? 'Editar Ficha' : 'Montar Ficha'}
-          </button>
+          <span class="card-select-chevron" aria-hidden="true">›</span>
         </div>
       `;
     }).join('');
@@ -200,6 +193,7 @@ export function createWorkoutBuilder(state, callbacks) {
             <h3 style="font-size:1.1rem; font-weight:900;">${escapeHtml(student.full_name)}</h3>
             <span class="status-pill-pending" style="display:inline-block; margin-top:6px;">Aguardando ficha</span>
           </div>
+          <button type="button" class="btn-primary btn-sm" id="preview-mount-top-btn">Montar Ficha</button>
         </div>
         <div class="empty-state" style="padding: 36px 16px;">
           Nenhuma ficha de treino cadastrada para este aluno ainda.<br><br>
@@ -208,6 +202,7 @@ export function createWorkoutBuilder(state, callbacks) {
           </button>
         </div>
       `;
+      document.getElementById('preview-mount-top-btn')?.addEventListener('click', () => openBuilderModal(student.id));
       document.getElementById('preview-mount-btn')?.addEventListener('click', () => openBuilderModal(student.id));
       return;
     }
@@ -614,13 +609,6 @@ export function createWorkoutBuilder(state, callbacks) {
      BLOCO: LISTENERS DA LISTA, FILTROS E BOTÕES DO MODAL
      ========================================================================== */
   studentsListEl?.addEventListener('click', (e) => {
-    const openBtn = e.target.closest('[data-open-modal-student]');
-    if (openBtn) {
-      e.stopPropagation();
-      openBuilderModal(openBtn.dataset.openModalStudent);
-      return;
-    }
-
     const card = e.target.closest('[data-select-student]');
     if (card) {
       selectedStudentId = card.dataset.selectStudent;
@@ -629,7 +617,7 @@ export function createWorkoutBuilder(state, callbacks) {
     }
   });
 
-  [searchInput, statusFilter, monthFilter, splitFilter].forEach(el => {
+  [searchInput, statusFilter, splitFilter].forEach(el => {
     el?.addEventListener('input', renderStudentsDirectory);
     el?.addEventListener('change', renderStudentsDirectory);
   });

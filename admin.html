@@ -14,7 +14,7 @@
 </head>
 <body style="visibility: hidden;">
 
- <!-- ======================================================================
+  <!-- ======================================================================
        BLOCO: CABEÇALHO SUPERIOR (HEADER E HISTÓRICO ADMINISTRATIVO)
        ====================================================================== -->
   <header class="admin-header">
@@ -24,7 +24,11 @@
           <span class="brand-main">TECHGYM</span>
           <span class="brand-sub">ACADEMIA</span>
         </div>
-        <span class="header-role-pill">Painel do Instrutor</span>
+        <div class="header-divider" aria-hidden="true"></div>
+        <div class="header-page-identity">
+          <span class="header-page-kicker">Área Administrativa</span>
+          <strong class="header-page-title">Painel do Instrutor</strong>
+        </div>
       </div>
 
       <div class="header-actions">
@@ -50,12 +54,16 @@
       </div>
     </div>
   </header>
+
   <!-- ======================================================================
        BLOCO: LAYOUT PRINCIPAL (SIDEBAR + ÁREA DE CONTEÚDO)
        ====================================================================== -->
   <div class="admin-layout">
     <aside class="sidebar">
-      <nav class="sidebar-nav">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Menu Lateral</span>
+      </div>
+      <nav class="sidebar-nav" aria-label="Menu Lateral">
         <button type="button" class="side-btn active" data-tab="tab-dashboard">Dashboard</button>
         <button type="button" class="side-btn" data-tab="tab-fichas">Fichas de Treino</button>
         <button type="button" class="side-btn" data-tab="tab-alunos">Alunos</button>
@@ -127,7 +135,7 @@
         <header class="content-header">
           <div>
             <h2>Montagem de Fichas de Treino</h2>
-            <p>Selecione um aluno na lista para visualizar sua ficha ou clique em Montar/Editar Ficha.</p>
+            <p>Selecione um aluno na lista ao lado para visualizar ou editar sua ficha.</p>
           </div>
         </header>
 
@@ -139,27 +147,11 @@
                 <input type="search" id="fichas-student-search" placeholder="Pesquisar por nome...">
               </div>
 
-              <div class="fichas-filter-selects">
+              <div class="fichas-filter-selects" style="grid-template-columns: 1fr 1fr;">
                 <select id="filter-plan-status" title="Filtrar por status da ficha">
                   <option value="all">Status: Todos</option>
                   <option value="pending">Aguardando ficha</option>
                   <option value="has_plan">Tem ficha</option>
-                </select>
-
-                <select id="filter-plan-month" title="Filtrar por mês de cadastro da ficha">
-                  <option value="all">Mês: Todos</option>
-                  <option value="01">Janeiro</option>
-                  <option value="02">Fevereiro</option>
-                  <option value="03">Março</option>
-                  <option value="04">Abril</option>
-                  <option value="05">Maio</option>
-                  <option value="06">Junho</option>
-                  <option value="07">Julho</option>
-                  <option value="08">Agosto</option>
-                  <option value="09">Setembro</option>
-                  <option value="10">Outubro</option>
-                  <option value="11">Novembro</option>
-                  <option value="12">Dezembro</option>
                 </select>
 
                 <select id="filter-plan-split" title="Filtrar por divisão de treino">
@@ -570,6 +562,6 @@
   <!-- Sub-bloco: Container Global de Toasts -->
   <div id="toast-container"></div>
 
-  <script type="module" src="./js/admin.js?v=20"></script>
+  <script type="module" src="./js/admin.js?v=23"></script>
 </body>
 </html>

@@ -1,8 +1,17 @@
 /* ==========================================================================
-   BLOCO: MÉTRICAS DO DASHBOARD E FILTRO DINÂMICO POR KPI SELECIONADO
+   BLOCO: MÉTRICAS DO DASHBOARD E GRÁFICO COMPLETO DE MENSALIDADES
    ========================================================================== */
 import { supabase } from '../config.js';
 import { escapeHtml } from './ui.js';
+
+const ALL_PLAN_TYPES = [
+  'Mensal',
+  'Trimestral',
+  'Semestral',
+  'Anual',
+  'Gympass / Wellhub',
+  'TotalPass'
+];
 
 let activeKpiFilter = 'active';
 let cachedStudents = [];
@@ -42,44 +51,61 @@ function getFilteredStudents() {
   return cachedStudents;
 }
 
+function getBarColorClass(count, maxCount) {
+  if (count <= 0 || maxCount <= 0) return '';
+  const ratio = count / maxCount;
+  if (ratio >= 0.75) return 'bar-tier-high';
+  if (ratio >= 0.4) return 'bar-tier-mid';
+  return 'bar-tier-low';
+}
+
 function renderFilteredDashboardContent() {
   const filtered = getFilteredStudents();
 
   const chartContainer = document.getElementById('plans-chart');
   const topPlanFooter = document.getElementById('dash-top-plan-footer');
+
   const planCounts = {};
+  ALL_PLAN_TYPES.forEach(type => { planCounts[type] = 0; });
 
   filtered.forEach(st => {
-    const plan = st.plan_type || 'Mensal';
+    const plan = (st.plan_type || 'Mensal').trim();
     planCounts[plan] = (planCounts[plan] || 0) + 1;
   });
 
-  const sortedPlans = Object.entries(planCounts).sort((a, b) => b[1] - a[1]);
+  const allEntries = Object.entries(planCounts).sort((a, b) => {
+    if (b[1] !== a[1]) return b[1] - a[1];
+    return ALL_PLAN_TYPES.indexOf(a[0]) - ALL_PLAN_TYPES.indexOf(b[0]);
+  });
+
+  const maxCount = Math.max(...allEntries.map(([, c]) => c), 0);
 
   if (chartContainer) {
-    if (!sortedPlans.length) {
-      chartContainer.innerHTML = '<div class="empty-state">Nenhum aluno neste filtro.</div>';
-    } else {
-      const maxCount = sortedPlans[0][1] || 1;
-      chartContainer.innerHTML = sortedPlans.map(([planName, count]) => {
-        const pct = Math.round((count / maxCount) * 100);
-        return `
-          <div class="chart-row">
-            <div class="chart-row-head">
-              <span>${escapeHtml(planName)}</span>
-              <span>${count} ${count === 1 ? 'aluno' : 'alunos'}</span>
-            </div>
-            <div class="chart-track">
-              <div class="chart-fill" style="width: ${pct}%;"></div>
-            </div>
+    chartContainer.innerHTML = allEntries.map(([planName, count]) => {
+      const pct = maxCount > 0 && count > 0 ? Math.max(8, Math.round((count / maxCount) * 100)) : 0;
+      const tierClass = getBarColorClass(count, maxCount);
+
+      return `
+        <div class="chart-row ${count === 0 ? 'chart-row-zero' : ''}">
+          <div class="chart-row-head">
+            <span class="chart-plan-name">${escapeHtml(planName)}</span>
+            <span class="chart-plan-count ${count === 0 ? 'is-zero' : ''}">
+              ${count === 0 ? '0' : `${count} ${count === 1 ? 'aluno' : 'alunos'}`}
+            </span>
           </div>
-        `;
-      }).join('');
-    }
+          <div class="chart-track">
+            ${count > 0 ? `<div class="chart-fill ${tierClass}" style="width: ${pct}%;"></div>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
   if (topPlanFooter) {
-    const topLabel = sortedPlans.length ? `${escapeHtml(sortedPlans[0][0])} (${sortedPlans[0][1]})` : 'Nenhum';
+    const topEntry = allEntries.find(([, c]) => c > 0);
+    const topLabel = topEntry
+      ? `${escapeHtml(topEntry[0])} (${topEntry[1]} ${topEntry[1] === 1 ? 'aluno' : 'alunos'})`
+      : 'Nenhum aluno neste filtro';
     topPlanFooter.innerHTML = `<span>Plano mais usado no filtro:</span> <strong>${topLabel}</strong>`;
   }
 
@@ -108,7 +134,7 @@ function renderFilteredDashboardContent() {
       <div class="pending-item">
         <div>
           <strong>${escapeHtml(st.full_name)}</strong>
-          <div style="font-size:0.75rem; color:var(--text-secondary);">
+          <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:2px;">
             Plano: ${escapeHtml(st.plan_type || 'Mensal')} • ${hasPlan ? 'Tem ficha' : 'Aguardando ficha'}
           </div>
         </div>
