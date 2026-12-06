@@ -1,4 +1,7 @@
-const CACHE_NAME = 'techgym-network-first-v28';
+/* ==========================================================================
+   BLOCO: VERSÃO DO CACHE E LISTA DE ARQUIVOS DO APLICATIVO (PWA)
+   ========================================================================== */
+const CACHE_NAME = 'techgym-network-first-v30';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -6,6 +9,11 @@ const APP_ASSETS = [
   './aluno.html',
   './manifest.json',
   './css/global.css',
+  './css/login.css',
+  './css/login/layout.css',
+  './css/login/form.css',
+  './css/login/mobile.css',
+  './css/aluno.css',
   './css/admin.css',
   './css/admin/layout.css',
   './css/admin/components.css',
@@ -15,6 +23,9 @@ const APP_ASSETS = [
   './css/admin/mobile.css',
   './js/config.js',
   './js/auth.js',
+  './js/login/validation.js',
+  './js/login/ui.js',
+  './js/login/session.js',
   './js/admin.js',
   './js/admin/ui.js',
   './js/admin/dashboard.js',
@@ -24,6 +35,9 @@ const APP_ASSETS = [
   './js/student.js'
 ];
 
+/* ==========================================================================
+   BLOCO: INSTALAÇÃO E PRÉ-CACHE DOS ARQUIVOS ESTÁTICOS
+   ========================================================================== */
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_ASSETS)).catch(() => {})
@@ -31,6 +45,9 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
+/* ==========================================================================
+   BLOCO: ATIVAÇÃO E LIMPEZA DE CACHES ANTIGOS
+   ========================================================================== */
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -40,6 +57,9 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+/* ==========================================================================
+   BLOCO: INTERCEPTAÇÃO DE REQUISIÇÕES (ESTRATÉGIA NETWORK-FIRST)
+   ========================================================================== */
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 

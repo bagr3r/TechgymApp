@@ -1,77 +1,100 @@
 /* ==========================================================================
-   BLOCO: IMPORTAÇÕES E HELPERS DE CREDENCIAIS (USUÁRIO E CPF)
+   BLOCO: IMPORTAÇÃO DOS SUBMÓDULOS DE AUTENTICAÇÃO E INTERFACE DE LOGIN
    ========================================================================== */
-import { supabase } from './config.js';
+import {
+  normalizeUsernameToEmail,
+  normalizeCpfPassword,
+  validateLoginInputs
+} from './login/validation.js';
+import {
+  setFieldError,
+  showAuthAlert,
+  hideAuthAlert,
+  setLoginButtonLoading,
+  initPasswordVisibilityToggle,
+  initPwaInstallBanner
+} from './login/ui.js';
+import {
+  redirectByRole,
+  redirectIfAuthenticated,
+  authenticateWithCredentials,
+  verifyProtectedRoute,
+  terminateSession
+} from './login/session.js';
 
-const AUTH_DOMAIN = 'aluno.techgym.com.br';
+/* ==========================================================================
+   BLOCO: EXPORTS PÚBLICOS (COMPATIBILIDADE COM ADMIN.JS E STUDENT.JS)
+   ========================================================================== */
+export {
+  normalizeUsernameToEmail,
+  normalizeCpfPassword,
+  authenticateWithCredentials as loginWithUsernameAndCpf,
+  verifyProtectedRoute as checkAuth,
+  terminateSession as logout
+};
 
-export function normalizeUsernameToEmail(username) {
-  const cleanUser = username
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, '.')
-    .replace(/[^a-z0-9._-]/g, '');
-  return `${cleanUser}@${AUTH_DOMAIN}`;
-}
+/* ==========================================================================
+   BLOCO: ORQUESTRAÇÃO E EVENTOS DA TELA DE LOGIN
+   ========================================================================== */
+async function initLoginPage() {
+  const loginForm = document.getElementById('login-form');
+  if (!loginForm) return;
 
-export function normalizeCpfPassword(cpf) {
-  return cpf.replace(/\D/g, '');
+  const redirected = await redirectIfAuthenticated();
+  if (redirected) return;
+
+  document.body.style.visibility = 'visible';
+
+  const usernameInput = document.getElementById('username');
+  const passwordInput = document.getElementById('password');
+  const errUsername = document.getElementById('err-username');
+  const errPassword = document.getElementById('err-password');
+  const authAlert = document.getElementById('auth-error');
+  const loginBtn = document.getElementById('login-btn');
+
+  initPasswordVisibilityToggle();
+  initPwaInstallBanner();
+
+  usernameInput?.addEventListener('input', () => {
+    setFieldError(usernameInput, errUsername, '');
+    hideAuthAlert(authAlert);
+  });
+
+  passwordInput?.addEventListener('input', () => {
+    setFieldError(passwordInput, errPassword, '');
+    hideAuthAlert(authAlert);
+  });
+
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const rawUsername = usernameInput ? usernameInput.value : '';
+    const rawPassword = passwordInput ? passwordInput.value : '';
+    const { isValid, errors } = validateLoginInputs(rawUsername, rawPassword);
+
+    setFieldError(usernameInput, errUsername, errors.username);
+    setFieldError(passwordInput, errPassword, errors.password);
+
+    if (!isValid) return;
+
+    hideAuthAlert(authAlert);
+    setLoginButtonLoading(loginBtn, true);
+
+    try {
+      const { profile } = await authenticateWithCredentials(rawUsername, rawPassword);
+      redirectByRole(profile.role);
+    } catch (err) {
+      showAuthAlert(authAlert, err.message || 'Não foi possível realizar o login.');
+      setLoginButtonLoading(loginBtn, false);
+    }
+  });
 }
 
 /* ==========================================================================
-   BLOCO: AUTENTICAÇÃO, VERIFICAÇÃO DE PERFIL (ROLE) E LOGOUT
+   BLOCO: INICIALIZAÇÃO SEGURA DO DOM
    ========================================================================== */
-export async function loginWithUsernameAndCpf(username, cpf) {
-  const email = normalizeUsernameToEmail(username);
-  const password = normalizeCpfPassword(cpf);
-
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) throw new Error('Usuário ou CPF inválidos. Verifique os dados com a recepção.');
-
-  const { data: profile, error: profileError } = await supabase
-    .from('profiles')
-    .select('id, full_name, username, role, plan_type')
-    .eq('id', data.user.id)
-    .single();
-
-  if (profileError || !profile) {
-    await supabase.auth.signOut();
-    throw new Error('Perfil de usuário não encontrado no sistema.');
-  }
-
-  return { user: data.user, profile };
-}
-
-export async function checkAuth(requiredRole = null) {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session) {
-    window.location.replace('./index.html');
-    return null;
-  }
-
-  const { data: profile, error } = await supabase
-    .from('profiles')
-    .select('id, full_name, username, role, plan_type')
-    .eq('id', session.user.id)
-    .single();
-
-  if (error || !profile) {
-    await supabase.auth.signOut();
-    window.location.replace('./index.html');
-    return null;
-  }
-
-  if (requiredRole && profile.role !== requiredRole) {
-    window.location.replace(profile.role === 'admin' ? './admin.html' : './aluno.html');
-    return null;
-  }
-
-  return { session, profile };
-}
-
-export async function logout() {
-  await supabase.auth.signOut();
-  window.location.replace('./index.html');
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initLoginPage);
+} else {
+  initLoginPage();
 }

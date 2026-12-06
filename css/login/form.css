@@ -1,0 +1,100 @@
+/* ==========================================================================
+   BLOCO: ALERTAS DE AUTENTICAÇÃO E ESTRUTURA DO FORMULÁRIO
+   ========================================================================== */
+.auth-alert {
+  background-color: var(--red-soft);
+  color: #B91C1C;
+  border: 1px solid #FCA5A5;
+  border-left: 4px solid var(--red-techgym);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 18px;
+  line-height: 1.4;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.login-form input {
+  height: 46px;
+  font-size: 0.95rem;
+}
+
+/* ==========================================================================
+   BLOCO: CAMPO DE SENHA COM BOTÃO DE VISIBILIDADE E SUBMIT
+   ========================================================================== */
+.password-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-field input {
+  padding-right: 48px;
+}
+
+.btn-toggle-pass {
+  position: absolute;
+  right: 6px;
+  width: 36px;
+  min-height: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--text-secondary);
+  background-color: transparent;
+  border: none;
+  border-radius: 8px;
+}
+
+.btn-toggle-pass:hover {
+  background-color: var(--surface-matte);
+  color: var(--black-matte);
+}
+
+.btn-login {
+  width: 100%;
+  margin-top: 6px;
+  min-height: 48px;
+  height: 48px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  border-radius: 12px;
+}
+
+/* ==========================================================================
+   BLOCO: BANNER DE INSTALAÇÃO DO APLICATIVO PWA
+   ========================================================================== */
+.pwa-install-box {
+  margin-top: 18px;
+  padding: 12px 14px;
+  background-color: var(--surface-matte);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pwa-install-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pwa-install-text strong {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--black-matte);
+}
+
+.pwa-install-text span {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}

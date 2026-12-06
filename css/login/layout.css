@@ -1,0 +1,76 @@
+/* ==========================================================================
+   BLOCO: ESTRUTURA BASE DA PÁGINA E CENTRALIZAÇÃO DO CARD
+   ========================================================================== */
+body.login-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(circle at top right, rgba(225, 29, 42, 0.07), transparent 42%),
+    radial-gradient(circle at bottom left, rgba(15, 23, 42, 0.05), transparent 48%);
+}
+
+.login-wrapper {
+  width: 100%;
+  max-width: 430px;
+}
+
+.login-card {
+  background-color: var(--surface-white);
+  border: 1px solid var(--header-border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+}
+
+/* ==========================================================================
+   BLOCO: CABEÇALHO INSTITUCIONAL E CORPO DO CARD
+   ========================================================================== */
+.login-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px;
+  background-color: var(--header-surface);
+  border-bottom: 1px solid var(--header-border);
+}
+
+.login-card-body {
+  padding: 24px 24px 20px;
+}
+
+.login-intro {
+  margin-bottom: 20px;
+}
+
+.login-intro h1 {
+  font-size: 1.28rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--black-matte);
+  margin-bottom: 4px;
+}
+
+.login-intro p {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   BLOCO: RODAPÉ DO CARD DE AUTENTICAÇÃO
+   ========================================================================== */
+.login-footer {
+  padding: 14px 24px;
+  background-color: var(--surface-matte);
+  border-top: 1px solid var(--border-light);
+  text-align: center;
+  font-size: 0.77rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}

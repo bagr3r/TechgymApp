@@ -5,19 +5,21 @@
   --red-techgym: #E11D2A;
   --red-hover: #BE123C;
   --red-soft: #FEF2F2;
-  --black-matte: #16171A;
-  --dark-surface: #1F2126;
-  --bg-page: #F4F5F7;
+  --black-matte: #0F172A;
+  --dark-surface: #1E293B;
+  --bg-page: #F4F6F9;
   --surface-white: #FFFFFF;
   --surface-matte: #F8FAFC;
+  --header-surface: #E2E8F0;
+  --header-border: #CBD5E1;
   --border-light: #E2E8F0;
-  --text-primary: #16171A;
+  --text-primary: #0F172A;
   --text-secondary: #64748B;
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 20px;
-  --shadow-sm: 0 4px 12px rgba(22, 23, 26, 0.05);
-  --shadow-md: 0 10px 28px rgba(22, 23, 26, 0.09);
+  --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
 }
 
 *, *::before, *::after {
@@ -26,8 +28,14 @@
   padding: 0;
 }
 
+html,
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background-color: var(--bg-page);
   color: var(--text-primary);
   line-height: 1.5;
@@ -35,39 +43,29 @@ body {
 }
 
 /* ==========================================================================
-   BLOCO: IDENTIDADE TIPOGRÁFICA DA MARCA
+   BLOCO: IDENTIDADE TIPOGRÁFICA DA MARCA (PADRÃO ADMIN)
    ========================================================================== */
-.brand-svg-logo {
+.brand-stack {
   display: inline-flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  line-height: 1;
   user-select: none;
 }
 
-.brand-svg-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
-}
-
-.brand-svg-text strong {
-  font-size: 1.32rem;
+.brand-main {
+  font-size: 1.48rem;
   font-weight: 900;
   letter-spacing: -0.04em;
-  color: var(--black-matte);
-}
-
-.brand-svg-text strong span {
   color: var(--red-techgym);
 }
 
-.brand-svg-text small {
-  font-size: 0.65rem;
+.brand-sub {
+  font-size: 0.68rem;
   font-weight: 800;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.25em;
   text-transform: uppercase;
-  color: var(--text-secondary);
-  margin-top: 2px;
+  color: var(--black-matte);
+  margin-top: 3px;
 }
 
 /* ==========================================================================
@@ -80,9 +78,9 @@ body {
 }
 
 .field-group label {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--black-matte);
 }
 
 input[type="text"],
@@ -101,7 +99,7 @@ select {
   border: 1.5px solid var(--border-light);
   border-radius: var(--radius-sm);
   outline: none;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
 input:focus,
@@ -113,14 +111,15 @@ select:focus {
 input.input-error,
 select.input-error {
   border-color: var(--red-techgym) !important;
-  background-color: #FFF5F5;
+  background-color: #FFF5F5 !important;
 }
 
+.field-error,
 .field-error-msg {
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: var(--red-techgym);
-  min-height: 16px;
+  min-height: 15px;
 }
 
 .badge {
@@ -156,10 +155,10 @@ button {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 44px;
-  padding: 0 18px;
+  min-height: 40px;
+  padding: 0 16px;
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 700;
   border-radius: var(--radius-sm);
   border: 1.5px solid transparent;
@@ -179,7 +178,6 @@ button:disabled {
 
 .btn-primary:hover:not(:disabled) {
   background-color: var(--red-hover);
-  transform: translateY(-1px);
 }
 
 .btn-dark {
@@ -188,7 +186,7 @@ button:disabled {
 }
 
 .btn-dark:hover:not(:disabled) {
-  background-color: #2B2D33;
+  background-color: #1E293B;
 }
 
 .btn-outline {
@@ -198,23 +196,22 @@ button:disabled {
 }
 
 .btn-outline:hover:not(:disabled) {
-  border-color: var(--black-matte);
+  border-color: #94A3B8;
   background-color: var(--surface-matte);
 }
 
 .btn-danger {
-  background-color: #FEF2F2;
-  color: #DC2626;
-  border-color: #FECACA;
+  background-color: #FEE2E2;
+  color: #B91C1C;
+  border-color: #FCA5A5;
 }
 
 .btn-danger:hover:not(:disabled) {
-  background-color: #DC2626;
-  color: #FFFFFF;
+  filter: brightness(1.04);
 }
 
 .btn-sm {
-  height: 34px;
+  min-height: 34px;
   padding: 0 12px;
   font-size: 0.8rem;
   border-radius: 8px;
