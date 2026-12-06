@@ -226,7 +226,7 @@
     gap: 6px;
   }
 
-  /* 6. Aba Aparelhos e Alunos Mobile (Sem Rolagem Horizontal — Cards Verticais) */
+  /* 6. Aba Alunos e Aba Aparelhos Mobile (Sem Rolagem Horizontal — Cards Verticais) */
   .table-header-row {
     flex-direction: column;
     align-items: stretch;
@@ -251,10 +251,15 @@
     font-size: 0.92rem;
   }
 
+  #tab-alunos .table-responsive,
   #tab-aparelhos .table-responsive {
     overflow-x: visible;
   }
 
+  #tab-alunos .data-table,
+  #tab-alunos .data-table tbody,
+  #tab-alunos .data-table tr,
+  #tab-alunos .data-table td,
   #tab-aparelhos .data-table,
   #tab-aparelhos .data-table tbody,
   #tab-aparelhos .data-table tr,
@@ -263,10 +268,12 @@
     width: 100%;
   }
 
+  #tab-alunos .data-table thead,
   #tab-aparelhos .data-table thead {
     display: none;
   }
 
+  #tab-alunos .data-table tr,
   #tab-aparelhos .data-table tr {
     background-color: #F8FAFC;
     border: 1px solid #E2E8F0;
@@ -275,15 +282,49 @@
     margin-bottom: 10px;
   }
 
+  #tab-alunos .data-table tr:last-child,
   #tab-aparelhos .data-table tr:last-child {
     margin-bottom: 0;
   }
 
+  #tab-alunos .data-table td,
   #tab-aparelhos .data-table td {
     padding: 4px 0;
     border: none;
+    word-break: break-word;
   }
 
+  /* Ajustes específicos dos cards da Aba Alunos */
+  #tab-alunos .data-table td:nth-child(1) {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--black-matte);
+  }
+
+  #tab-alunos .data-table td:nth-child(2) {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+
+  #tab-alunos .data-table td:nth-child(3) {
+    margin-top: 4px;
+    margin-bottom: 8px;
+  }
+
+  #tab-alunos .actions-cell {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #E2E8F0;
+  }
+
+  #tab-alunos .actions-cell .btn-sm {
+    flex: 1 1 calc(50% - 4px);
+    min-height: 38px;
+  }
+
+  /* Ajustes específicos dos cards da Aba Aparelhos */
   #tab-aparelhos .data-table td:nth-child(2) {
     font-size: 0.95rem;
     margin-top: 2px;

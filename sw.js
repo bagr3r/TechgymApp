@@ -1,4 +1,4 @@
-const CACHE_NAME = 'techgym-network-first-v27';
+const CACHE_NAME = 'techgym-network-first-v28';
 const APP_ASSETS = [
   './',
   './index.html',
