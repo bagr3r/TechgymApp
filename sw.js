@@ -1,63 +1,58 @@
-/* ==========================================================================
-   BLOCO: VERSÃO DO CACHE E ASSETS ESSENCIAIS DO PWA
-   ========================================================================== */
-const CACHE_NAME = 'techgym-network-first-v25';
-
-const CORE_ASSETS = [
+const CACHE_NAME = 'techgym-network-first-v27';
+const APP_ASSETS = [
   './',
   './index.html',
   './admin.html',
   './aluno.html',
+  './manifest.json',
   './css/global.css',
   './css/admin.css',
-  './css/aluno.css',
-  './css/login.css',
+  './css/admin/layout.css',
+  './css/admin/components.css',
+  './css/admin/dashboard.css',
+  './css/admin/workouts.css',
+  './css/admin/modals-feedback.css',
+  './css/admin/mobile.css',
   './js/config.js',
   './js/auth.js',
   './js/admin.js',
   './js/admin/ui.js',
   './js/admin/dashboard.js',
-  './js/admin/workoutBuilder.js',
   './js/admin/students.js',
   './js/admin/exercises.js',
+  './js/admin/workoutBuilder.js',
   './js/student.js'
 ];
 
-/* ==========================================================================
-   BLOCO: INSTALAÇÃO E LIMPEZA DE CACHES ANTIGOS
-   ========================================================================== */
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS).catch(() => {}))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_ASSETS)).catch(() => {})
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((oldKey) => caches.delete(oldKey))
-      )
-    ).then(() => self.clients.claim())
+      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+    )
   );
+  self.clients.claim();
 });
 
-/* ==========================================================================
-   BLOCO: ESTRATÉGIA NETWORK-FIRST COM BYPASS PARA SUPABASE
-   ========================================================================== */
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  if (event.request.url.includes('supabase.co')) return;
+  const url = new URL(event.request.url);
+  if (url.hostname.includes('supabase.co')) return;
 
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
-        const clone = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        if (networkResponse && networkResponse.status === 200) {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
         return networkResponse;
       })
       .catch(() => caches.match(event.request))

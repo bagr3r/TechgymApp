@@ -135,7 +135,7 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-secondary);
-  background-color: #EEF2F6;
+  background-color: #E2E8F0;
   border-bottom: 1px solid #CBD5E1;
 }
 
@@ -185,7 +185,7 @@
   gap: 12px;
   padding: 10px 14px;
   margin-bottom: 14px;
-  background-color: #EEF2F6;
+  background-color: #E2E8F0;
   border: 1px solid #CBD5E1;
   border-radius: 10px;
 }

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BLOCO: ESTRUTURA BASE E HEADERS COM TONALIDADE SUTILMENTE ESCURECIDA
+   BLOCO: ESTRUTURA BASE E HEADERS COM TONALIDADE ESCURECIDA (#E2E8F0)
    ========================================================================== */
 body {
   background-color: #F4F6F9;
@@ -16,7 +16,7 @@ body {
 
 /* Nível 3: Header individual de cada aba */
 .content-header {
-  background-color: #EEF2F6;
+  background-color: #E2E8F0;
   padding: 20px 26px;
   border-bottom: 1px solid #CBD5E1;
 }
@@ -65,13 +65,13 @@ body {
    ========================================================================== */
 /* Nível 1: Header principal do sistema */
 .admin-header {
-  background-color: #EEF2F6;
+  background-color: #E2E8F0;
   border-bottom: 1px solid #CBD5E1;
   padding: 14px 28px;
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
 }
 
 .admin-header-inner {
@@ -166,7 +166,7 @@ body {
 
 /* Nível 2: Header do menu lateral */
 .sidebar-header {
-  background-color: #EEF2F6;
+  background-color: #E2E8F0;
   padding: 13px 18px;
   border-bottom: 1px solid #CBD5E1;
 }
