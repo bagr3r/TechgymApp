@@ -2,46 +2,66 @@
    BLOCO: ADAPTAÇÕES RESPONSIVAS MOBILE (<= 768px) — TELA DE LOGIN
    ========================================================================== */
 @media (max-width: 768px) {
-  body.login-page {
-    padding: 16px 12px calc(16px + env(safe-area-inset-bottom));
+  .login-topbar-inner {
+    padding: 12px 14px;
+  }
+
+  .brand-main {
+    font-size: 1.18rem;
+  }
+
+  .brand-sub {
+    font-size: 0.58rem;
+  }
+
+  .header-divider,
+  .header-page-identity {
+    display: none;
+  }
+
+  .login-main {
+    padding: 18px 12px calc(18px + env(safe-area-inset-bottom));
   }
 
   .login-card {
-    border-radius: 16px;
+    border-radius: 14px;
   }
 
   .login-card-header {
     padding: 15px 18px;
   }
 
-  .brand-main {
-    font-size: 1.24rem;
-  }
-
-  .brand-sub {
-    font-size: 0.6rem;
-  }
-
-  .login-card-body {
-    padding: 20px 18px 18px;
-  }
-
-  .login-intro h1 {
+  .login-card-header h1 {
     font-size: 1.16rem;
   }
 
-  /* Mantém font-size >= 16px no mobile para evitar zoom automático no iOS */
+  .login-card-body {
+    padding: 18px;
+  }
+
+  /* Evita zoom automático no iOS Safari mantendo font-size >= 16px no mobile */
   .login-form input {
     font-size: 1rem;
-    height: 48px;
+    height: 46px;
   }
 
   .btn-login {
-    min-height: 48px;
-    height: 48px;
+    min-height: 46px;
+    height: 46px;
   }
 
   .login-footer {
     padding: 12px 18px;
+  }
+
+  .login-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .login-modal-card {
+    max-width: 100%;
+    border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }

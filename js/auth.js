@@ -4,15 +4,19 @@
 import {
   normalizeUsernameToEmail,
   normalizeCpfPassword,
+  formatCpfMask,
+  validateUsernameField,
+  validateCpfField,
   validateLoginInputs
 } from './login/validation.js';
 import {
   setFieldError,
-  showAuthAlert,
-  hideAuthAlert,
+  setSubmitButtonEnabled,
   setLoginButtonLoading,
+  openUserNotFoundModal,
+  initUserNotFoundModalEvents,
   initPasswordVisibilityToggle,
-  initPwaInstallBanner
+  initPwaInstallButton
 } from './login/ui.js';
 import {
   redirectByRole,
@@ -34,7 +38,7 @@ export {
 };
 
 /* ==========================================================================
-   BLOCO: ORQUESTRAÇÃO E EVENTOS DA TELA DE LOGIN
+   BLOCO: ORQUESTRAÇÃO, MÁSCARA E VALIDAÇÃO EM TEMPO REAL DA TELA DE LOGIN
    ========================================================================== */
 async function initLoginPage() {
   const loginForm = document.getElementById('login-form');
@@ -49,43 +53,100 @@ async function initLoginPage() {
   const passwordInput = document.getElementById('password');
   const errUsername = document.getElementById('err-username');
   const errPassword = document.getElementById('err-password');
-  const authAlert = document.getElementById('auth-error');
   const loginBtn = document.getElementById('login-btn');
 
+  const touched = {
+    username: false,
+    password: false
+  };
+
   initPasswordVisibilityToggle();
-  initPwaInstallBanner();
+  initUserNotFoundModalEvents();
+  initPwaInstallButton();
 
+  function syncFormValidationState(forceShowErrors = false) {
+    const rawUsername = usernameInput ? usernameInput.value : '';
+    const rawPassword = passwordInput ? passwordInput.value : '';
+
+    const userCheck = validateUsernameField(rawUsername);
+    const cpfCheck = validateCpfField(rawPassword);
+
+    if (forceShowErrors || touched.username) {
+      setFieldError(usernameInput, errUsername, userCheck.valid ? '' : userCheck.message);
+    } else {
+      setFieldError(usernameInput, errUsername, '');
+    }
+
+    if (forceShowErrors || touched.password) {
+      setFieldError(passwordInput, errPassword, cpfCheck.valid ? '' : cpfCheck.message);
+    } else {
+      setFieldError(passwordInput, errPassword, '');
+    }
+
+    setSubmitButtonEnabled(loginBtn, userCheck.valid && cpfCheck.valid);
+  }
+
+  // Validação do campo Usuário
   usernameInput?.addEventListener('input', () => {
-    setFieldError(usernameInput, errUsername, '');
-    hideAuthAlert(authAlert);
+    if (touched.username) {
+      syncFormValidationState(false);
+    } else {
+      setFieldError(usernameInput, errUsername, '');
+      const { isValid } = validateLoginInputs(usernameInput.value, passwordInput?.value || '');
+      setSubmitButtonEnabled(loginBtn, isValid);
+    }
   });
 
+  usernameInput?.addEventListener('blur', () => {
+    touched.username = true;
+    syncFormValidationState(false);
+  });
+
+  // Máscara automática e validação do campo CPF
   passwordInput?.addEventListener('input', () => {
-    setFieldError(passwordInput, errPassword, '');
-    hideAuthAlert(authAlert);
+    passwordInput.value = formatCpfMask(passwordInput.value);
+
+    // Se já completou os 14 caracteres da máscara, valida imediatamente mesmo antes do blur
+    if (passwordInput.value.length === 14) {
+      touched.password = true;
+    }
+
+    if (touched.password) {
+      syncFormValidationState(false);
+    } else {
+      setFieldError(passwordInput, errPassword, '');
+      const { isValid } = validateLoginInputs(usernameInput?.value || '', passwordInput.value);
+      setSubmitButtonEnabled(loginBtn, isValid);
+    }
   });
 
+  passwordInput?.addEventListener('blur', () => {
+    touched.password = true;
+    syncFormValidationState(false);
+  });
+
+  // Envio do formulário somente quando Usuário e CPF estiverem válidos
   loginForm.addEventListener('submit', async (event) => {
     event.preventDefault();
+    touched.username = true;
+    touched.password = true;
 
     const rawUsername = usernameInput ? usernameInput.value : '';
     const rawPassword = passwordInput ? passwordInput.value : '';
-    const { isValid, errors } = validateLoginInputs(rawUsername, rawPassword);
+    const { isValid } = validateLoginInputs(rawUsername, rawPassword);
 
-    setFieldError(usernameInput, errUsername, errors.username);
-    setFieldError(passwordInput, errPassword, errors.password);
-
+    syncFormValidationState(true);
     if (!isValid) return;
 
-    hideAuthAlert(authAlert);
     setLoginButtonLoading(loginBtn, true);
 
     try {
       const { profile } = await authenticateWithCredentials(rawUsername, rawPassword);
       redirectByRole(profile.role);
-    } catch (err) {
-      showAuthAlert(authAlert, err.message || 'Não foi possível realizar o login.');
+    } catch {
       setLoginButtonLoading(loginBtn, false);
+      syncFormValidationState(false);
+      openUserNotFoundModal(rawUsername);
     }
   });
 }

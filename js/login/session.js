@@ -41,7 +41,9 @@ export async function authenticateWithCredentials(username, cpf) {
 
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
-    throw new Error('Usuário ou CPF inválidos. Verifique os dados com a recepção.');
+    const notFoundError = new Error('USER_NOT_FOUND');
+    notFoundError.code = 'USER_NOT_FOUND';
+    throw notFoundError;
   }
 
   const { data: profile, error: profileError } = await supabase
@@ -52,7 +54,9 @@ export async function authenticateWithCredentials(username, cpf) {
 
   if (profileError || !profile) {
     await supabase.auth.signOut();
-    throw new Error('Perfil de usuário não encontrado no sistema.');
+    const notFoundError = new Error('USER_NOT_FOUND');
+    notFoundError.code = 'USER_NOT_FOUND';
+    throw notFoundError;
   }
 
   return { user: data.user, profile };

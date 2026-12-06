@@ -1,76 +1,173 @@
 /* ==========================================================================
-   BLOCO: ESTRUTURA BASE DA PÁGINA E CENTRALIZAÇÃO DO CARD
+   BLOCO: ESTRUTURA BASE E CABEÇALHO SUPERIOR INSTITUCIONAL (PADRÃO ADMIN)
    ========================================================================== */
 body.login-page {
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  flex-direction: column;
   background-color: var(--bg-page);
-  background-image:
-    radial-gradient(circle at top right, rgba(225, 29, 42, 0.07), transparent 42%),
-    radial-gradient(circle at bottom left, rgba(15, 23, 42, 0.05), transparent 48%);
 }
 
-.login-wrapper {
+.login-topbar {
   width: 100%;
-  max-width: 430px;
+  background-color: var(--header-surface);
+  border-bottom: 1px solid var(--header-border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
-.login-card {
-  background-color: var(--surface-white);
-  border: 1px solid var(--header-border);
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-}
-
-/* ==========================================================================
-   BLOCO: CABEÇALHO INSTITUCIONAL E CORPO DO CARD
-   ========================================================================== */
-.login-card-header {
+.login-topbar-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 14px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
+}
+
+.login-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-divider {
+  width: 1px;
+  height: 30px;
+  background-color: var(--header-border);
+}
+
+.header-page-identity {
+  display: flex;
+  flex-direction: column;
+}
+
+.header-page-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.header-page-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--black-matte);
+}
+
+/* ==========================================================================
+   BLOCO: CONTAINER PRINCIPAL E CARD INSTITUCIONAL DO LOGIN
+   ========================================================================== */
+.login-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px calc(28px + env(safe-area-inset-bottom));
+}
+
+.login-card {
+  width: 100%;
+  max-width: 480px;
+  background-color: var(--surface-white);
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.login-card-header {
   padding: 18px 24px;
   background-color: var(--header-surface);
   border-bottom: 1px solid var(--header-border);
 }
 
-.login-card-body {
-  padding: 24px 24px 20px;
-}
-
-.login-intro {
-  margin-bottom: 20px;
-}
-
-.login-intro h1 {
-  font-size: 1.28rem;
+.login-card-header h1 {
+  font-size: 1.32rem;
   font-weight: 900;
   letter-spacing: -0.02em;
   color: var(--black-matte);
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
-.login-intro p {
-  font-size: 0.86rem;
+.login-card-header p {
+  font-size: 0.85rem;
   color: var(--text-secondary);
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
-/* ==========================================================================
-   BLOCO: RODAPÉ DO CARD DE AUTENTICAÇÃO
-   ========================================================================== */
+.login-card-body {
+  padding: 24px;
+}
+
 .login-footer {
-  padding: 14px 24px;
+  padding: 13px 24px;
   background-color: var(--surface-matte);
   border-top: 1px solid var(--border-light);
   text-align: center;
-  font-size: 0.77rem;
-  font-weight: 500;
+  font-size: 0.78rem;
+  font-weight: 600;
   color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   BLOCO: MODAL DE ALERTA DE USUÁRIO NÃO CADASTRADO (PADRÃO ADMIN)
+   ========================================================================== */
+.login-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background-color: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.login-modal-card {
+  width: 100%;
+  max-width: 440px;
+  background-color: var(--surface-white);
+  border: 1px solid var(--header-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+}
+
+.login-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background-color: var(--header-surface);
+  border-bottom: 1px solid var(--header-border);
+}
+
+.login-modal-header h3 {
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: var(--black-matte);
+  margin-top: 4px;
+}
+
+.login-modal-body {
+  padding: 20px;
+}
+
+.login-modal-body p {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  line-height: 1.55;
+  margin-bottom: 20px;
+}
+
+.login-modal-actions {
+  display: flex;
+  justify-content: flex-end;
 }

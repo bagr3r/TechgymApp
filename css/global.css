@@ -102,16 +102,23 @@ select {
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
+/* Foco neutro para indicar digitação ativa sem parecer erro */
 input:focus,
 select:focus {
-  border-color: var(--red-techgym);
-  box-shadow: 0 0 0 3px rgba(225, 29, 42, 0.12);
+  border-color: var(--black-matte);
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
 }
 
 input.input-error,
 select.input-error {
   border-color: var(--red-techgym) !important;
   background-color: #FFF5F5 !important;
+}
+
+input.input-error:focus,
+select.input-error:focus {
+  border-color: var(--red-techgym) !important;
+  box-shadow: 0 0 0 3px rgba(225, 29, 42, 0.12) !important;
 }
 
 .field-error,
@@ -167,7 +174,7 @@ button {
 }
 
 button:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BLOCO: FEEDBACK DE VALIDAÇÃO INLINE E ALERTAS DE AUTENTICAÇÃO
+   BLOCO: FEEDBACK DE VALIDAÇÃO INLINE E ESTADO DO BOTÃO DE ENTRAR
    ========================================================================== */
 export function setFieldError(inputEl, errorEl, message) {
   if (!inputEl || !errorEl) return;
@@ -12,60 +12,92 @@ export function setFieldError(inputEl, errorEl, message) {
   }
 }
 
-export function showAuthAlert(alertEl, message) {
-  if (!alertEl) return;
-  alertEl.textContent = message;
-  alertEl.style.display = 'block';
-}
-
-export function hideAuthAlert(alertEl) {
-  if (!alertEl) return;
-  alertEl.style.display = 'none';
-  alertEl.textContent = '';
+export function setSubmitButtonEnabled(buttonEl, isEnabled) {
+  if (!buttonEl) return;
+  buttonEl.disabled = !isEnabled;
 }
 
 export function setLoginButtonLoading(buttonEl, isLoading, defaultLabel = 'Entrar no Sistema') {
   if (!buttonEl) return;
   buttonEl.disabled = isLoading;
-  buttonEl.textContent = isLoading ? 'Entrando...' : defaultLabel;
+  buttonEl.textContent = isLoading ? 'Verificando...' : defaultLabel;
 }
 
 /* ==========================================================================
-   BLOCO: ALTERNÂNCIA DE VISIBILIDADE DA SENHA (CPF)
+   BLOCO: MODAL DE USUÁRIO NÃO CADASTRADO
    ========================================================================== */
-export function initPasswordVisibilityToggle() {
-  const toggleBtn = document.getElementById('toggle-password');
-  const passwordInput = document.getElementById('password');
-  const eyeShow = document.getElementById('eye-icon-show');
-  const eyeHide = document.getElementById('eye-icon-hide');
+export function openUserNotFoundModal(username) {
+  const modal = document.getElementById('user-not-found-modal');
+  const msgEl = document.getElementById('modal-user-not-found-msg');
+  if (!modal) return;
 
-  if (!toggleBtn || !passwordInput) return;
+  if (msgEl && username) {
+    msgEl.textContent = `O usuário "${username.trim()}" com o CPF informado não foi encontrado no sistema. Fale com o seu instrutor ou na recepção da academia para verificar se o seu cadastro já foi realizado.`;
+  }
 
-  toggleBtn.addEventListener('click', () => {
-    const isHidden = passwordInput.type === 'password';
-    passwordInput.type = isHidden ? 'text' : 'password';
-    toggleBtn.setAttribute('aria-pressed', String(isHidden));
-    toggleBtn.setAttribute('aria-label', isHidden ? 'Ocultar senha' : 'Mostrar senha');
+  modal.style.display = 'flex';
+}
 
-    if (eyeShow && eyeHide) {
-      eyeShow.style.display = isHidden ? 'none' : 'block';
-      eyeHide.style.display = isHidden ? 'block' : 'none';
+export function closeUserNotFoundModal() {
+  const modal = document.getElementById('user-not-found-modal');
+  if (modal) modal.style.display = 'none';
+}
+
+export function initUserNotFoundModalEvents() {
+  const modal = document.getElementById('user-not-found-modal');
+  const closeBtn = document.getElementById('close-user-not-found-btn');
+  const confirmBtn = document.getElementById('confirm-user-not-found-btn');
+
+  closeBtn?.addEventListener('click', closeUserNotFoundModal);
+  confirmBtn?.addEventListener('click', closeUserNotFoundModal);
+
+  modal?.addEventListener('click', (event) => {
+    if (event.target === modal) closeUserNotFoundModal();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && modal && modal.style.display === 'flex') {
+      closeUserNotFoundModal();
     }
   });
 }
 
 /* ==========================================================================
-   BLOCO: BANNER NATIVO DE INSTALAÇÃO DO APLICATIVO PWA
+   BLOCO: ALTERNÂNCIA DE VISIBILIDADE DO CPF (OLHO FECHADO / OLHO ABERTO)
    ========================================================================== */
-export function initPwaInstallBanner() {
+export function initPasswordVisibilityToggle() {
+  const toggleBtn = document.getElementById('toggle-password');
+  const passwordInput = document.getElementById('password');
+  const eyeClosed = document.getElementById('eye-icon-closed');
+  const eyeOpen = document.getElementById('eye-icon-open');
+
+  if (!toggleBtn || !passwordInput) return;
+
+  toggleBtn.addEventListener('click', () => {
+    const isCurrentlyHidden = passwordInput.type === 'password';
+    passwordInput.type = isCurrentlyHidden ? 'text' : 'password';
+
+    toggleBtn.setAttribute('aria-pressed', String(isCurrentlyHidden));
+    toggleBtn.setAttribute('aria-label', isCurrentlyHidden ? 'Ocultar CPF' : 'Mostrar CPF');
+
+    if (eyeClosed && eyeOpen) {
+      eyeClosed.style.display = isCurrentlyHidden ? 'none' : 'block';
+      eyeOpen.style.display = isCurrentlyHidden ? 'block' : 'none';
+    }
+  });
+}
+
+/* ==========================================================================
+   BLOCO: BOTÃO NATIVO DE INSTALAÇÃO DO APLICATIVO PWA
+   ========================================================================== */
+export function initPwaInstallButton() {
   let deferredInstallPrompt = null;
-  const installBox = document.getElementById('pwa-install-box');
   const installBtn = document.getElementById('pwa-install-btn');
 
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     deferredInstallPrompt = event;
-    if (installBox) installBox.style.display = 'flex';
+    if (installBtn) installBtn.style.display = 'inline-flex';
   });
 
   installBtn?.addEventListener('click', async () => {
@@ -73,6 +105,6 @@ export function initPwaInstallBanner() {
     deferredInstallPrompt.prompt();
     await deferredInstallPrompt.userChoice;
     deferredInstallPrompt = null;
-    if (installBox) installBox.style.display = 'none';
+    if (installBtn) installBtn.style.display = 'none';
   });
 }
