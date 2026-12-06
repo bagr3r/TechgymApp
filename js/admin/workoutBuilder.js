@@ -133,7 +133,6 @@ export function createWorkoutBuilder(state, callbacks) {
       return true;
     });
 
-    // Prioriza "Aguardando ficha" no topo, depois "Tem ficha" em ordem alfabética
     filtered.sort((a, b) => {
       if (a.hasPlan !== b.hasPlan) return a.hasPlan ? 1 : -1;
       return (a.full_name || '').localeCompare(b.full_name || '', 'pt-BR');

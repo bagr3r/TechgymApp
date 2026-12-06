@@ -45,7 +45,6 @@ function getFilteredStudents() {
 function renderFilteredDashboardContent() {
   const filtered = getFilteredStudents();
 
-  // Atualiza gráfico de distribuição por plano conforme o KPI selecionado
   const chartContainer = document.getElementById('plans-chart');
   const topPlanFooter = document.getElementById('dash-top-plan-footer');
   const planCounts = {};
@@ -84,7 +83,6 @@ function renderFilteredDashboardContent() {
     topPlanFooter.innerHTML = `<span>Plano mais usado no filtro:</span> <strong>${topLabel}</strong>`;
   }
 
-  // Atualiza lista lateral de alunos do filtro selecionado
   const titleEl = document.getElementById('dash-filtered-title');
   const countEl = document.getElementById('dash-filtered-count');
   const listEl = document.getElementById('dash-filtered-list');

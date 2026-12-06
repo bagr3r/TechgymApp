@@ -261,7 +261,7 @@ export function createStudentsManager(state, callbacks) {
     await recordAuditLog({
       actionType: 'Adição',
       where: 'Gestão de Alunos',
-      what: `Novo aluno matriculado`,
+      what: 'Novo aluno matriculado',
       after: `${fullName} (@${rawUsername} • ${planType})`
     });
 
@@ -314,7 +314,7 @@ export function createStudentsManager(state, callbacks) {
       await recordAuditLog({
         actionType: 'Alteração',
         where: 'Gestão de Alunos',
-        what: `Dados do aluno editados`,
+        what: 'Dados do aluno editados',
         before: `${prevStudent.full_name} (@${prevStudent.username || '—'} • ${prevStudent.plan_type || 'Mensal'})`,
         after: `${fullName} (@${username} • ${planType})`
       });
@@ -326,4 +326,4 @@ export function createStudentsManager(state, callbacks) {
   });
 
   return { loadStudents };
-}
+} 

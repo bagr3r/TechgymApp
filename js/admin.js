@@ -4,7 +4,7 @@
 import { checkAuth, logout } from './auth.js';
 import {
   bindLiveErrorClearing, initAuditLogUI, setCurrentAdminName,
-  showConfirmDialog, showToast
+  showConfirmDialog
 } from './admin/ui.js';
 import { refreshDashboardMetrics } from './admin/dashboard.js';
 import { createWorkoutBuilder } from './admin/workoutBuilder.js';
