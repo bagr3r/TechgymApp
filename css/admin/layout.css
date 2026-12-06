@@ -1,0 +1,233 @@
+/* ==========================================================================
+   BLOCO: ESTRUTURA BASE E HEADERS COM TONALIDADE SUTILMENTE ESCURECIDA
+   ========================================================================== */
+body {
+  background-color: #F4F6F9;
+  color: var(--black-matte);
+}
+
+.content-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+/* Nível 3: Header individual de cada aba */
+.content-header {
+  background-color: #EEF2F6;
+  padding: 20px 26px;
+  border-bottom: 1px solid #CBD5E1;
+}
+
+.content-header-with-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.content-header h2 {
+  font-size: 1.38rem;
+  font-weight: 900;
+  color: var(--black-matte);
+  letter-spacing: -0.02em;
+  margin: 0 0 4px;
+}
+
+.content-header p {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.tab-body-inner {
+  padding: 24px 26px 26px;
+}
+
+.section-block {
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.section-title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--black-matte);
+  margin-bottom: 14px;
+}
+
+/* ==========================================================================
+   BLOCO: HEADER PRINCIPAL E MENU LATERAL (DESKTOP)
+   ========================================================================== */
+/* Nível 1: Header principal do sistema */
+.admin-header {
+  background-color: #EEF2F6;
+  border-bottom: 1px solid #CBD5E1;
+  padding: 14px 28px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.admin-header-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand-stack {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.brand-main {
+  font-size: 1.48rem;
+  font-weight: 900;
+  color: var(--red-techgym);
+  letter-spacing: -0.04em;
+}
+
+.brand-sub {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--black-matte);
+  letter-spacing: 0.25em;
+  margin-top: 3px;
+}
+
+.header-divider {
+  width: 1px;
+  height: 28px;
+  background-color: #94A3B8;
+}
+
+.header-page-identity {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  user-select: none;
+  cursor: default;
+}
+
+.header-page-kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.header-page-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--black-matte);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-layout {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 28px;
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.sidebar {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  overflow: hidden;
+  position: sticky;
+  top: 86px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+}
+
+/* Nível 2: Header do menu lateral */
+.sidebar-header {
+  background-color: #EEF2F6;
+  padding: 13px 18px;
+  border-bottom: 1px solid #CBD5E1;
+}
+
+.sidebar-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--text-secondary);
+}
+
+.sidebar-nav {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.side-btn {
+  width: 100%;
+  min-height: 42px;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #334155;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.side-btn:hover {
+  background-color: #F8FAFC;
+  border-color: #E2E8F0;
+  color: var(--black-matte);
+}
+
+.side-btn.active {
+  background-color: var(--black-matte);
+  border-color: var(--black-matte);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}

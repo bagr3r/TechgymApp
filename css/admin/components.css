@@ -1,0 +1,221 @@
+/* ==========================================================================
+   BLOCO: PADRONIZAÇÃO DE BOTÕES, BADGES, FORMULÁRIOS E TABELAS
+   ========================================================================== */
+.btn-primary,
+.btn-dark,
+.btn-outline,
+.btn-danger {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: filter 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-sm {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.btn-danger {
+  background-color: #FEE2E2;
+  color: #B91C1C;
+  border: 1px solid #FCA5A5;
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-dark:hover:not(:disabled),
+.btn-danger:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background-color: #F8FAFC;
+  border-color: #94A3B8;
+}
+
+.text-muted-sm {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.span-2 {
+  grid-column: span 2;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-group label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--black-matte);
+}
+
+.field-group input,
+.field-group select,
+.table-search-input {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  background-color: #FFFFFF;
+  color: var(--black-matte);
+}
+
+.field-group input:focus,
+.field-group select:focus,
+.table-search-input:focus {
+  outline: none;
+  border-color: var(--red-techgym);
+}
+
+.input-error {
+  border-color: var(--red-techgym) !important;
+  background-color: #FFF5F5 !important;
+}
+
+.field-error {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--red-techgym);
+  min-height: 14px;
+}
+
+.table-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.table-search-input {
+  min-width: 280px;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th {
+  text-align: left;
+  padding: 11px 12px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  background-color: #EEF2F6;
+  border-bottom: 1px solid #CBD5E1;
+}
+
+.data-table td {
+  padding: 12px;
+  font-size: 0.88rem;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: middle;
+}
+
+.actions-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+.modal-footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   BLOCO: DESTAQUE VISUAL DOS GRUPAMENTOS MUSCULARES (ABA APARELHOS)
+   ========================================================================== */
+.muscle-group-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.muscle-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  background-color: #EEF2F6;
+  border: 1px solid #CBD5E1;
+  border-radius: 10px;
+}
+
+.muscle-group-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.muscle-group-accent {
+  width: 5px;
+  height: 30px;
+  border-radius: 999px;
+  background-color: var(--red-techgym);
+  flex-shrink: 0;
+}
+
+.muscle-group-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 900;
+  color: var(--black-matte);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.muscle-group-sub {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}

@@ -96,13 +96,11 @@
 
         <button type="button" class="side-btn" data-tab="tab-aparelhos" title="Aparelhos" aria-label="Aparelhos">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6.5 6.5h11"></path>
-            <path d="M6.5 17.5h11"></path>
-            <path d="M3 10v4"></path>
-            <path d="M6 8v8"></path>
-            <path d="M18 8v8"></path>
-            <path d="M21 10v4"></path>
-            <path d="M6 12h12"></path>
+            <path d="M14.4 14.4 9.6 9.6"></path>
+            <path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"></path>
+            <path d="m21.5 21.5-1.4-1.4"></path>
+            <path d="M3.9 3.9 2.5 2.5"></path>
+            <path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"></path>
           </svg>
           <span class="nav-label">Aparelhos</span>
         </button>
@@ -122,7 +120,6 @@
         </header>
 
         <div class="tab-body-inner">
-          <!-- Sub-bloco: KPIs Principais Clicáveis -->
           <div class="kpi-grid kpi-grid-3">
             <div class="kpi-card kpi-clickable active" id="kpi-card-active" data-kpi-filter="active" role="button" tabindex="0">
               <span class="kpi-label">Alunos ativos</span>
@@ -143,7 +140,6 @@
             </div>
           </div>
 
-          <!-- Sub-bloco: Gráfico + Lista Dinâmica do Filtro Selecionado -->
           <div class="dashboard-split">
             <div class="dash-box">
               <h3>Distribuição por Tipo de Plano</h3>
@@ -181,7 +177,6 @@
 
         <div class="tab-body-inner">
           <div class="fichas-workspace-grid">
-            <!-- Coluna Esquerda: Pesquisa, Filtros e Lista de Usuários -->
             <div class="fichas-left-column">
               <div class="fichas-filters-row">
                 <div class="field-group" style="margin: 0;">
@@ -211,7 +206,6 @@
               </div>
             </div>
 
-            <!-- Coluna Direita: Visualizador de Ficha (Pessoa Selecionada) -->
             <aside class="fichas-right-viewer" id="workout-preview-panel">
               <div class="empty-state" style="padding: 48px 20px;">
                 Selecione um aluno na lista ao lado para visualizar a ficha de treino.
@@ -293,6 +287,20 @@
   <!-- ======================================================================
        BLOCO: MODAIS DO SISTEMA (SOBREPOSIÇÃO TOTAL + BLUR)
        ====================================================================== -->
+
+  <!-- Sub-bloco: Modal Mobile de Visualização da Ficha do Aluno -->
+  <div id="mobile-student-preview-modal" class="admin-modal-overlay" style="display: none;">
+    <div class="admin-modal-card mobile-preview-modal-card">
+      <div class="workout-modal-top">
+        <div>
+          <span class="badge badge-dark">Ficha do Aluno</span>
+          <h3 id="mobile-preview-modal-title" style="margin: 4px 0 0;">Detalhes da Ficha</h3>
+        </div>
+        <button type="button" id="close-mobile-preview-modal-btn" class="btn-outline btn-sm">✕ Fechar</button>
+      </div>
+      <div id="mobile-preview-modal-body"></div>
+    </div>
+  </div>
 
   <!-- Sub-bloco: Modal Editar Aluno -->
   <div id="edit-student-modal" class="admin-modal-overlay" style="display: none;">
@@ -452,7 +460,6 @@
       </div>
 
       <div class="workout-builder-v2">
-        <!-- Biblioteca Lateral -->
         <div class="library-box" style="position: static;">
           <h4>Adicionar Aparelho</h4>
           <div class="field-group" style="margin-bottom: 10px;">
@@ -473,7 +480,6 @@
           </div>
         </div>
 
-        <!-- Editor do Dia -->
         <div class="day-editor-box">
           <div class="day-tabs-header">
             <div class="day-tabs-bar" id="day-tabs-container"></div>
@@ -608,6 +614,6 @@
   <!-- Sub-bloco: Container Global de Toasts -->
   <div id="toast-container"></div>
 
-  <script type="module" src="./js/admin.js?v=24"></script>
+  <script type="module" src="./js/admin.js?v=25"></script>
 </body>
 </html>

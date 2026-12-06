@@ -31,6 +31,11 @@ export function createWorkoutBuilder(state, callbacks) {
   const studentsListEl = document.getElementById('fichas-students-list');
   const previewPanelEl = document.getElementById('workout-preview-panel');
 
+  const mobilePreviewModal = document.getElementById('mobile-student-preview-modal');
+  const mobilePreviewTitleEl = document.getElementById('mobile-preview-modal-title');
+  const mobilePreviewBodyEl = document.getElementById('mobile-preview-modal-body');
+  const closeMobilePreviewModalBtn = document.getElementById('close-mobile-preview-modal-btn');
+
   const builderModal = document.getElementById('workout-builder-modal');
   const modalTitleEl = document.getElementById('modal-workout-title');
   const modalPlanBadgeEl = document.getElementById('modal-workout-student-plan');
@@ -62,6 +67,17 @@ export function createWorkoutBuilder(state, callbacks) {
   let activeDay = 'A';
   let catalogSearchTerm = '';
   let templatesSearchTerm = '';
+
+  const isMobileViewport = () => window.innerWidth <= 768;
+
+  function closeMobilePreviewModal() {
+    if (mobilePreviewModal) mobilePreviewModal.style.display = 'none';
+  }
+
+  closeMobilePreviewModalBtn?.addEventListener('click', closeMobilePreviewModal);
+  mobilePreviewModal?.addEventListener('click', (e) => {
+    if (e.target === mobilePreviewModal) closeMobilePreviewModal();
+  });
 
   /* ==========================================================================
      BLOCO: INDEXAÇÃO DE FICHAS POR ALUNO E RENDERIZAÇÃO DA LISTA PRIORIZADA
@@ -98,7 +114,7 @@ export function createWorkoutBuilder(state, callbacks) {
 
     allPlansByStudent = map;
     renderStudentsDirectory();
-    if (selectedStudentId) renderStudentPreview(selectedStudentId);
+    if (selectedStudentId) renderStudentPreview(selectedStudentId, false);
   }
 
   function renderStudentsDirectory() {
@@ -173,38 +189,30 @@ export function createWorkoutBuilder(state, callbacks) {
   }
 
   /* ==========================================================================
-     BLOCO: PAINEL DIREITO DE VISUALIZAÇÃO DA FICHA DO ALUNO SELECIONADO
+     BLOCO: VISUALIZAÇÃO DA FICHA (PAINEL DESKTOP OU MODAL MOBILE)
      ========================================================================== */
-  function renderStudentPreview(studentId) {
-    if (!previewPanelEl) return;
-    const student = state.allStudents.find(s => String(s.id) === String(studentId));
-    if (!student) {
-      previewPanelEl.innerHTML = '<div class="empty-state" style="padding: 48px 20px;">Selecione um aluno na lista ao lado para visualizar a ficha de treino.</div>';
-      return;
-    }
-
-    const planInfo = allPlansByStudent[student.id];
+  function buildPreviewMarkup(student, planInfo, idPrefix) {
     const hasPlan = Boolean(planInfo && planInfo.items.length > 0);
 
     if (!hasPlan) {
-      previewPanelEl.innerHTML = `
+      return `
         <div class="viewer-header">
           <div>
-            <h3 style="font-size:1.1rem; font-weight:900;">${escapeHtml(student.full_name)}</h3>
-            <span class="status-pill-pending" style="display:inline-block; margin-top:6px;">Aguardando ficha</span>
+            <h3 style="font-size:1.08rem; font-weight:900;">${escapeHtml(student.full_name)}</h3>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:6px;">
+              <span class="badge">${escapeHtml(student.plan_type || 'Mensal')}</span>
+              <span class="status-pill-pending">Aguardando ficha</span>
+            </div>
           </div>
-          <button type="button" class="btn-primary btn-sm" id="preview-mount-top-btn">Montar Ficha</button>
+          <button type="button" class="btn-primary btn-sm" id="${idPrefix}-mount-top-btn">Montar Ficha</button>
         </div>
-        <div class="empty-state" style="padding: 36px 16px;">
+        <div class="empty-state" style="padding: 32px 16px;">
           Nenhuma ficha de treino cadastrada para este aluno ainda.<br><br>
-          <button type="button" class="btn-primary btn-sm" id="preview-mount-btn">
+          <button type="button" class="btn-primary btn-sm" id="${idPrefix}-mount-btn">
             Montar Ficha Agora
           </button>
         </div>
       `;
-      document.getElementById('preview-mount-top-btn')?.addEventListener('click', () => openBuilderModal(student.id));
-      document.getElementById('preview-mount-btn')?.addEventListener('click', () => openBuilderModal(student.id));
-      return;
     }
 
     const refDate = planInfo.earliestCreatedAt ? new Date(planInfo.earliestCreatedAt) : null;
@@ -220,15 +228,15 @@ export function createWorkoutBuilder(state, callbacks) {
 
     const days = Object.keys(groupedByDay).sort();
 
-    previewPanelEl.innerHTML = `
+    return `
       <div class="viewer-header">
         <div>
-          <h3 style="font-size:1.1rem; font-weight:900;">${escapeHtml(student.full_name)}</h3>
-          <span style="font-size:0.78rem; color:var(--text-secondary); font-weight:700;">
-            Divisão ${escapeHtml(planInfo.splitType)} • ${planInfo.items.length} exercícios${createdLabel}
+          <h3 style="font-size:1.08rem; font-weight:900;">${escapeHtml(student.full_name)}</h3>
+          <span style="display:block; margin-top:4px; font-size:0.78rem; color:var(--text-secondary); font-weight:700;">
+            Plano ${escapeHtml(student.plan_type || 'Mensal')} • Divisão ${escapeHtml(planInfo.splitType)} • ${planInfo.items.length} exercícios${createdLabel}
           </span>
         </div>
-        <button type="button" class="btn-dark btn-sm" id="preview-edit-btn">Editar Ficha</button>
+        <button type="button" class="btn-dark btn-sm" id="${idPrefix}-edit-btn">Editar Ficha</button>
       </div>
 
       ${days.map(day => {
@@ -244,7 +252,7 @@ export function createWorkoutBuilder(state, callbacks) {
                 <div class="viewer-ex-item">
                   <div>
                     <strong>#${escapeHtml(ex?.machine_number || '—')} ${escapeHtml(ex?.name || 'Exercício')}</strong>
-                    ${it.notes ? `<div style="font-size:0.74rem; color:var(--text-secondary);">Obs: ${escapeHtml(it.notes)}</div>` : ''}
+                    ${it.notes ? `<div style="font-size:0.74rem; color:var(--text-secondary); margin-top:2px;">Obs: ${escapeHtml(it.notes)}</div>` : ''}
                   </div>
                   <span class="badge">${it.sets}x${escapeHtml(it.reps)} • ${it.rest_seconds || 60}s</span>
                 </div>
@@ -254,8 +262,44 @@ export function createWorkoutBuilder(state, callbacks) {
         `;
       }).join('')}
     `;
+  }
 
-    document.getElementById('preview-edit-btn')?.addEventListener('click', () => openBuilderModal(student.id));
+  function bindPreviewButtons(studentId, idPrefix) {
+    const openAndCloseMobile = () => {
+      closeMobilePreviewModal();
+      openBuilderModal(studentId);
+    };
+    document.getElementById(`${idPrefix}-mount-top-btn`)?.addEventListener('click', openAndCloseMobile);
+    document.getElementById(`${idPrefix}-mount-btn`)?.addEventListener('click', openAndCloseMobile);
+    document.getElementById(`${idPrefix}-edit-btn`)?.addEventListener('click', openAndCloseMobile);
+  }
+
+  function renderStudentPreview(studentId, openModalOnMobile = true) {
+    const student = state.allStudents.find(s => String(s.id) === String(studentId));
+    if (!student) {
+      if (previewPanelEl) {
+        previewPanelEl.innerHTML = '<div class="empty-state" style="padding: 48px 20px;">Selecione um aluno na lista ao lado para visualizar a ficha de treino.</div>';
+      }
+      return;
+    }
+
+    const planInfo = allPlansByStudent[student.id];
+
+    // Atualiza painel desktop sempre (para manter sincronizado)
+    if (previewPanelEl) {
+      previewPanelEl.innerHTML = buildPreviewMarkup(student, planInfo, 'desktop-preview');
+      bindPreviewButtons(student.id, 'desktop-preview');
+    }
+
+    // No celular, exibe os detalhes em um modal dedicado
+    if (isMobileViewport() && mobilePreviewModal && mobilePreviewBodyEl) {
+      if (mobilePreviewTitleEl) mobilePreviewTitleEl.textContent = student.full_name;
+      mobilePreviewBodyEl.innerHTML = buildPreviewMarkup(student, planInfo, 'mobile-preview');
+      bindPreviewButtons(student.id, 'mobile-preview');
+      if (openModalOnMobile) {
+        mobilePreviewModal.style.display = 'flex';
+      }
+    }
   }
 
   /* ==========================================================================
@@ -268,7 +312,7 @@ export function createWorkoutBuilder(state, callbacks) {
     selectedStudentId = student.id;
     editingStudentId = student.id;
     renderStudentsDirectory();
-    renderStudentPreview(student.id);
+    renderStudentPreview(student.id, false);
 
     if (modalTitleEl) modalTitleEl.textContent = `Ficha de Treino — ${student.full_name}`;
     if (modalPlanBadgeEl) modalPlanBadgeEl.textContent = student.plan_type || 'Mensal';
@@ -613,10 +657,7 @@ export function createWorkoutBuilder(state, callbacks) {
     if (card) {
       selectedStudentId = card.dataset.selectStudent;
       renderStudentsDirectory();
-      renderStudentPreview(selectedStudentId);
-      if (window.innerWidth <= 768 && previewPanelEl) {
-        previewPanelEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      renderStudentPreview(selectedStudentId, true);
     }
   });
 
@@ -895,7 +936,8 @@ export function createWorkoutBuilder(state, callbacks) {
     clearIfDeletedStudent: (studentId) => {
       if (String(selectedStudentId) === String(studentId)) {
         selectedStudentId = null;
-        renderStudentPreview(null);
+        closeMobilePreviewModal();
+        renderStudentPreview(null, false);
       }
       reloadAllPlansIndex();
     }

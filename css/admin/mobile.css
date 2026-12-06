@@ -1,0 +1,387 @@
+/* ==========================================================================
+   BLOCO: EXPERIÊNCIA MOBILE EXCLUSIVA (<= 768px — DESKTOP INTACTO ACIMA DISSO)
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* 1. Header Principal Compacto Mobile */
+  .admin-header {
+    padding: 10px 14px;
+  }
+
+  .admin-brand {
+    gap: 10px;
+  }
+
+  .brand-main {
+    font-size: 1.18rem;
+  }
+
+  .brand-sub {
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+  }
+
+  .header-divider,
+  .header-page-kicker {
+    display: none;
+  }
+
+  .header-page-identity {
+    background-color: #DCE3EC;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .header-page-title {
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+
+  .header-actions .btn-sm {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 0.76rem;
+  }
+
+  .audit-popover {
+    position: fixed;
+    top: 60px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+  }
+
+  /* 2. Barra de Navegação Inferior Fixa (Somente Ícones Arredondados) */
+  .sidebar {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 950;
+    border-radius: 20px 20px 0 0;
+    border: none;
+    border-top: 1px solid #CBD5E1;
+    background-color: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+    padding: 8px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .sidebar-header,
+  .nav-label {
+    display: none !important;
+  }
+
+  .sidebar-nav {
+    padding: 0;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .side-btn {
+    width: 52px;
+    height: 48px;
+    min-height: 48px;
+    padding: 0;
+    border-radius: 16px;
+    justify-content: center;
+    align-items: center;
+    color: #64748B;
+  }
+
+  .side-btn .nav-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .side-btn.active {
+    background-color: var(--red-techgym);
+    border-color: var(--red-techgym);
+    color: #FFFFFF;
+    box-shadow: 0 6px 16px rgba(225, 29, 42, 0.32);
+    transform: translateY(-2px);
+  }
+
+  /* 3. Área de Conteúdo com Espaçamento Inferior */
+  .admin-layout {
+    grid-template-columns: 1fr;
+    padding: 14px 12px calc(92px + env(safe-area-inset-bottom));
+    gap: 14px;
+  }
+
+  .content-card {
+    border-radius: 16px;
+  }
+
+  .content-header {
+    padding: 16px;
+  }
+
+  .content-header h2 {
+    font-size: 1.16rem;
+  }
+
+  .content-header p {
+    font-size: 0.82rem;
+  }
+
+  .content-header-with-action .btn-primary {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .tab-body-inner {
+    padding: 16px;
+  }
+
+  /* 4. Dashboard Mobile */
+  .kpi-grid-3 {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .kpi-card {
+    padding: 14px 16px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .kpi-label {
+    width: 100%;
+  }
+
+  .kpi-value {
+    font-size: 1.65rem;
+  }
+
+  .dashboard-split {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .dash-box {
+    padding: 16px;
+  }
+
+  .dash-plan-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .pending-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .pending-item .btn-sm {
+    width: 100%;
+    min-height: 40px;
+  }
+
+  /* 5. Aba Fichas de Treino Mobile (Lista Limpa + Modal ao Clicar no Aluno) */
+  .fichas-workspace-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .fichas-users-list {
+    max-height: none;
+  }
+
+  .fichas-right-viewer {
+    display: none !important;
+  }
+
+  .mobile-preview-modal-card {
+    max-width: 100%;
+    max-height: 92dvh;
+  }
+
+  .viewer-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .viewer-header .btn-sm {
+    width: 100%;
+    min-height: 42px;
+  }
+
+  .viewer-ex-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  /* 6. Aba Aparelhos e Alunos Mobile (Sem Rolagem Horizontal — Cards Verticais) */
+  .table-header-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .table-search-input {
+    min-width: 0;
+    width: 100%;
+    height: 44px;
+  }
+
+  .muscle-group-card {
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+
+  .muscle-group-header {
+    padding: 10px 12px;
+  }
+
+  .muscle-group-title {
+    font-size: 0.92rem;
+  }
+
+  #tab-aparelhos .table-responsive {
+    overflow-x: visible;
+  }
+
+  #tab-aparelhos .data-table,
+  #tab-aparelhos .data-table tbody,
+  #tab-aparelhos .data-table tr,
+  #tab-aparelhos .data-table td {
+    display: block;
+    width: 100%;
+  }
+
+  #tab-aparelhos .data-table thead {
+    display: none;
+  }
+
+  #tab-aparelhos .data-table tr {
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  #tab-aparelhos .data-table tr:last-child {
+    margin-bottom: 0;
+  }
+
+  #tab-aparelhos .data-table td {
+    padding: 4px 0;
+    border: none;
+  }
+
+  #tab-aparelhos .data-table td:nth-child(2) {
+    font-size: 0.95rem;
+    margin-top: 2px;
+  }
+
+  #tab-aparelhos .data-table td:nth-child(3) {
+    margin-top: 2px;
+    margin-bottom: 8px;
+  }
+
+  #tab-aparelhos .actions-cell {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #E2E8F0;
+  }
+
+  #tab-aparelhos .actions-cell .btn-sm {
+    width: 100%;
+    min-height: 38px;
+  }
+
+  /* 7. Formulários e Modais Responsivos Mobile */
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .span-2 {
+    grid-column: span 1;
+  }
+
+  .admin-modal-overlay {
+    padding: 10px;
+    align-items: flex-end;
+  }
+
+  .admin-modal-card {
+    padding: 18px 16px;
+    border-radius: 20px 20px 14px 14px;
+    max-height: 92dvh;
+  }
+
+  .modal-footer-actions {
+    flex-direction: column-reverse;
+  }
+
+  .modal-footer-actions button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  /* 8. Construtor de Fichas (Modal) no Mobile */
+  .plan-context-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .plan-context-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .plan-context-actions button {
+    width: 100%;
+    min-height: 42px;
+  }
+
+  .workout-builder-v2 {
+    grid-template-columns: 1fr;
+  }
+
+  .division-label-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .plan-edit-row {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .plan-edit-row .ex-name-col {
+    grid-column: span 3;
+  }
+
+  .plan-edit-row > div:nth-child(5) {
+    grid-column: span 2;
+  }
+
+  .plan-edit-row [data-delete-item] {
+    width: 100%;
+    min-height: 36px;
+  }
+
+  /* 9. Toasts Acima da Barra Inferior Mobile */
+  #toast-container {
+    bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+}
