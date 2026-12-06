@@ -1,133 +1,128 @@
 /* ==========================================================================
-   BLOCO: IMPORTAÇÕES E NORMALIZAÇÃO DE GRUPOS MUSCULARES
+   BLOCO: IMPORTAÇÕES E REFERÊNCIAS DOM DA ABA DE APARELHOS
    ========================================================================== */
 import { supabase } from '../config.js';
 import {
   escapeHtml, showToast, showConfirmDialog, recordAuditLog,
-  setFieldError, clearFieldError, clearFormErrors, isValidYoutubeUrl
+  setFieldError, clearFormErrors, isValidOptionalUrl
 } from './ui.js';
 
-const MUSCLE_GROUPS_ORDER = [
-  'Peito',
-  'Costas',
-  'Ombros',
-  'Braços',
-  'Membros Inferiores',
-  'Abdômen'
-];
-
-function normalizeMuscleCategory(rawGroup) {
-  const g = (rawGroup || '').toLowerCase();
-  if (g.includes('peito')) return 'Peito';
-  if (g.includes('costa')) return 'Costas';
-  if (g.includes('ombro')) return 'Ombros';
-  if (g.includes('braço') || g.includes('bíceps') || g.includes('tríceps')) return 'Braços';
-  if (g.includes('perna') || g.includes('inferior') || g.includes('glúteo')) return 'Membros Inferiores';
-  if (g.includes('abdômen') || g.includes('cardio')) return 'Abdômen';
-  return 'Outros';
-}
-
 export function createExercisesManager(state, callbacks) {
-  /* ==========================================================================
-     BLOCO: REFERÊNCIAS DOM E ESTADO DO CATÁLOGO DE APARELHOS
-     ========================================================================== */
+  const createExerciseModal = document.getElementById('create-exercise-modal');
+  const openCreateExerciseBtn = document.getElementById('open-create-exercise-modal-btn');
+  const closeCreateExerciseBtn = document.getElementById('close-create-exercise-modal-btn');
+  const cancelCreateExerciseBtn = document.getElementById('cancel-create-exercise-btn');
+
   const exerciseForm = document.getElementById('exercise-form');
-  const needsAccessoryCheckbox = document.getElementById('exercise-needs-accessory');
-  const accessoryWrapper = document.getElementById('exercise-accessory-wrapper');
-  const accessoryTextInput = document.getElementById('exercise-accessory-text');
-  const globalSearchInput = document.getElementById('exercises-table-search');
+  const exerciseHasAccessory = document.getElementById('exercise-has-accessory');
+  const exerciseAccessoryWrapper = document.getElementById('exercise-accessory-wrapper');
+  const exerciseAccessoryText = document.getElementById('exercise-accessory-text');
+  const exercisesSearchInput = document.getElementById('exercises-search');
   const groupedContainer = document.getElementById('exercises-grouped-container');
 
-  const editModal = document.getElementById('edit-exercise-modal');
-  const editForm = document.getElementById('edit-exercise-form');
-  const editNeedsCheckbox = document.getElementById('edit-exercise-needs-accessory');
-  const editAccessoryWrapper = document.getElementById('edit-exercise-accessory-wrapper');
-  const editAccessoryText = document.getElementById('edit-exercise-accessory-text');
+  const editExerciseModal = document.getElementById('edit-exercise-modal');
+  const editExerciseForm = document.getElementById('edit-exercise-form');
+  const editExerciseHasAccessory = document.getElementById('edit-exercise-has-accessory');
+  const editExerciseAccessoryWrapper = document.getElementById('edit-exercise-accessory-wrapper');
+  const editExerciseAccessoryText = document.getElementById('edit-exercise-accessory-text');
 
-  let globalSearchTerm = '';
-  let perGroupTerms = {};
+  let searchTerm = '';
+
+  const openCreateModal = (prefillName = '') => {
+    if (!createExerciseModal) return;
+    exerciseForm?.reset();
+    if (exerciseAccessoryWrapper) exerciseAccessoryWrapper.style.display = 'none';
+    clearFormErrors([
+      ['exercise-machine', 'err-exercise-machine'],
+      ['exercise-name', 'err-exercise-name'],
+      ['exercise-video', 'err-exercise-video'],
+      ['exercise-accessory-text', 'err-exercise-accessory']
+    ]);
+    if (prefillName) {
+      const nameInput = document.getElementById('exercise-name');
+      if (nameInput) nameInput.value = prefillName;
+    }
+    createExerciseModal.style.display = 'flex';
+    document.getElementById('exercise-machine')?.focus();
+  };
+
+  const closeCreateModal = () => {
+    if (createExerciseModal) createExerciseModal.style.display = 'none';
+  };
+
+  openCreateExerciseBtn?.addEventListener('click', () => openCreateModal());
+  closeCreateExerciseBtn?.addEventListener('click', closeCreateModal);
+  cancelCreateExerciseBtn?.addEventListener('click', closeCreateModal);
 
   window.closeExerciseModal = () => {
-    if (editModal) editModal.style.display = 'none';
+    if (editExerciseModal) editExerciseModal.style.display = 'none';
   };
 
   /* ==========================================================================
-     BLOCO: RENDERIZAÇÃO AGRUPADA POR GRUPO MUSCULAR
+     BLOCO: RENDERIZAÇÃO AGRUPADA POR GRUPAMENTO MUSCULAR
      ========================================================================== */
   function renderGroupedExercises() {
     if (!groupedContainer) return;
-    const globalTerm = globalSearchTerm.trim().toLowerCase();
-    const filteredGlobal = state.allExercises.filter(ex =>
-      !globalTerm ||
-      String(ex.machine_number).toLowerCase().includes(globalTerm) ||
-      ex.name.toLowerCase().includes(globalTerm) ||
-      (ex.muscle_group && ex.muscle_group.toLowerCase().includes(globalTerm))
+    const term = searchTerm.trim().toLowerCase();
+
+    const filtered = state.allExercises.filter(ex =>
+      !term ||
+      (ex.name || '').toLowerCase().includes(term) ||
+      String(ex.machine_number || '').toLowerCase().includes(term) ||
+      (ex.muscle_group || '').toLowerCase().includes(term)
     );
 
-    if (!filteredGlobal.length) {
+    if (!filtered.length) {
       groupedContainer.innerHTML = '<div class="empty-state">Nenhum aparelho encontrado.</div>';
       return;
     }
 
-    const grouped = {};
-    filteredGlobal.forEach(ex => {
-      const cat = normalizeMuscleCategory(ex.muscle_group);
-      if (!grouped[cat]) grouped[cat] = [];
-      grouped[cat].push(ex);
+    const groups = {};
+    filtered.forEach(ex => {
+      const group = ex.muscle_group || 'Outros';
+      if (!groups[group]) groups[group] = [];
+      groups[group].push(ex);
     });
 
-    const categories = [...MUSCLE_GROUPS_ORDER, 'Outros'].filter(c => grouped[c]?.length > 0);
+    const orderedGroups = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
-    groupedContainer.innerHTML = categories.map(cat => {
-      const allInCat = grouped[cat];
-      const groupTerm = (perGroupTerms[cat] || '').trim().toLowerCase();
-      const visible = allInCat.filter(ex =>
-        !groupTerm ||
-        String(ex.machine_number).toLowerCase().includes(groupTerm) ||
-        ex.name.toLowerCase().includes(groupTerm) ||
-        (ex.equipment_notes && ex.equipment_notes.toLowerCase().includes(groupTerm))
+    groupedContainer.innerHTML = orderedGroups.map(groupName => {
+      const items = groups[groupName].sort((a, b) =>
+        String(a.machine_number).localeCompare(String(b.machine_number), 'pt-BR', { numeric: true })
       );
 
       return `
-        <div class="muscle-group-card">
-          <div class="muscle-group-header">
-            <h4><span class="muscle-group-dot"></span> ${escapeHtml(cat)}</h4>
-            <span class="badge badge-red">${allInCat.length} ${allInCat.length === 1 ? 'aparelho' : 'aparelhos'}</span>
+        <div class="muscle-group-block" style="margin-bottom: 22px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; padding-bottom:6px; border-bottom:2px solid var(--black-matte);">
+            <h4 style="margin:0; font-size:0.98rem; text-transform:uppercase; letter-spacing:0.03em;">${escapeHtml(groupName)}</h4>
+            <span class="badge badge-dark">${items.length} ${items.length === 1 ? 'aparelho' : 'aparelhos'}</span>
           </div>
-          <div class="muscle-group-search-bar">
-            <input type="search" data-group-search="${escapeHtml(cat)}"
-                   placeholder="Filtrar em ${escapeHtml(cat)}..."
-                   value="${escapeHtml(perGroupTerms[cat] || '')}">
-          </div>
-          <div class="table-wrapper" style="border: none; border-radius: 0;">
-            <table>
+
+          <div class="table-responsive">
+            <table class="data-table">
               <thead>
                 <tr>
-                  <th style="width: 130px;">Nº Máquina</th>
-                  <th>Exercício &amp; Acessório</th>
-                  <th style="width: 130px;">Vídeo</th>
-                  <th style="width: 170px;">Ações</th>
+                  <th style="width:110px;">Máquina</th>
+                  <th>Exercício</th>
+                  <th>Acessório / Obs.</th>
+                  <th style="width:170px;">Ações</th>
                 </tr>
               </thead>
               <tbody>
-                ${visible.length ? visible.map(ex => `
+                ${items.map(ex => `
                   <tr>
-                    <td><span class="badge badge-dark">Máq. #${escapeHtml(ex.machine_number)}</span></td>
+                    <td><span class="badge badge-red">#${escapeHtml(ex.machine_number)}</span></td>
                     <td>
                       <strong>${escapeHtml(ex.name)}</strong>
-                      ${ex.equipment_notes ? `<div style="margin-top:4px;"><span class="badge badge-red">Requer: ${escapeHtml(ex.equipment_notes)}</span></div>` : ''}
+                      ${ex.video_url ? `<div><a href="${escapeHtml(ex.video_url)}" target="_blank" rel="noopener" style="font-size:0.75rem; color:var(--red-techgym); font-weight:700;">Ver vídeo ↗</a></div>` : ''}
                     </td>
-                    <td>
-                      ${ex.video_url
-                        ? `<a href="${escapeHtml(ex.video_url)}" target="_blank" rel="noopener noreferrer" class="badge badge-red">Ver Vídeo</a>`
-                        : '<span style="color: var(--text-secondary); font-size: 0.8rem;">Sem vídeo</span>'}
-                    </td>
+                    <td>${ex.equipment_notes ? `<span class="badge">${escapeHtml(ex.equipment_notes)}</span>` : '<span style="color:var(--text-secondary); font-size:0.8rem;">Padrão</span>'}</td>
                     <td class="actions-cell">
                       <button type="button" class="btn-sm btn-outline" data-edit-ex="${ex.id}">Editar</button>
-                      <button type="button" class="btn-sm btn-danger" data-del-ex="${ex.id}">Excluir</button>
+                      <button type="button" class="btn-sm btn-danger" data-delete-ex="${ex.id}">Excluir</button>
                     </td>
                   </tr>
-                `).join('') : `<tr><td colspan="4" class="empty-state">Nenhum aparelho encontrado em ${escapeHtml(cat)}.</td></tr>`}
+                `).join('')}
               </tbody>
             </table>
           </div>
@@ -143,35 +138,23 @@ export function createExercisesManager(state, callbacks) {
       .order('machine_number', { ascending: true });
 
     if (error) {
-      showToast('Erro ao carregar aparelhos', error.message, 'error');
+      showToast('Erro ao Carregar Catálogo', error.message, 'delete');
       return;
     }
 
     state.allExercises = data || [];
-    callbacks.onExercisesChanged();
     renderGroupedExercises();
+    callbacks.onExercisesChanged?.();
   }
 
   /* ==========================================================================
-     BLOCO: EVENTOS DE FILTRO, EDIÇÃO E EXCLUSÃO DE APARELHOS
+     BLOCO: AÇÕES DA TABELA (MODAL EDITAR E EXCLUIR APARELHO)
      ========================================================================== */
-  groupedContainer?.addEventListener('input', (e) => {
-    const groupCat = e.target.dataset.groupSearch;
-    if (!groupCat) return;
-    perGroupTerms[groupCat] = e.target.value;
-    renderGroupedExercises();
-    const reopened = groupedContainer.querySelector(`[data-group-search="${CSS.escape(groupCat)}"]`);
-    if (reopened) {
-      reopened.focus();
-      reopened.setSelectionRange(reopened.value.length, reopened.value.length);
-    }
-  });
-
   groupedContainer?.addEventListener('click', async (e) => {
     const editBtn = e.target.closest('[data-edit-ex]');
     if (editBtn) {
       const ex = state.allExercises.find(item => String(item.id) === String(editBtn.dataset.editEx));
-      if (!ex || !editModal) return;
+      if (!ex || !editExerciseModal) return;
 
       clearFormErrors([
         ['edit-exercise-machine', 'err-edit-exercise-machine'],
@@ -179,72 +162,68 @@ export function createExercisesManager(state, callbacks) {
         ['edit-exercise-video', 'err-edit-exercise-video'],
         ['edit-exercise-accessory-text', 'err-edit-exercise-accessory']
       ]);
+
       document.getElementById('edit-exercise-id').value = ex.id;
       document.getElementById('edit-exercise-machine').value = ex.machine_number || '';
+      document.getElementById('edit-exercise-muscle').value = ex.muscle_group || 'Peito';
       document.getElementById('edit-exercise-name').value = ex.name || '';
-      document.getElementById('edit-exercise-muscle').value = normalizeMuscleCategory(ex.muscle_group);
       document.getElementById('edit-exercise-video').value = ex.video_url || '';
 
-      const hasNotes = Boolean(ex.equipment_notes);
-      if (editNeedsCheckbox) editNeedsCheckbox.checked = hasNotes;
-      if (editAccessoryWrapper) editAccessoryWrapper.style.display = hasNotes ? 'flex' : 'none';
-      if (editAccessoryText) editAccessoryText.value = ex.equipment_notes || '';
+      const hasAcc = Boolean(ex.equipment_notes);
+      if (editExerciseHasAccessory) editExerciseHasAccessory.checked = hasAcc;
+      if (editExerciseAccessoryWrapper) editExerciseAccessoryWrapper.style.display = hasAcc ? 'block' : 'none';
+      if (editExerciseAccessoryText) editExerciseAccessoryText.value = ex.equipment_notes || '';
 
-      editModal.style.display = 'flex';
+      editExerciseModal.style.display = 'flex';
       return;
     }
 
-    const delBtn = e.target.closest('[data-del-ex]');
+    const delBtn = e.target.closest('[data-delete-ex]');
     if (delBtn) {
-      const ex = state.allExercises.find(item => String(item.id) === String(delBtn.dataset.delEx));
+      const ex = state.allExercises.find(item => String(item.id) === String(delBtn.dataset.deleteEx));
       if (!ex) return;
 
-      const ok = await showConfirmDialog('Excluir Aparelho?', `Deseja remover "${ex.name}" do catálogo?`);
-      if (!ok) return;
+      const confirmed = await showConfirmDialog(
+        'Excluir Aparelho?',
+        `Deseja remover "${ex.name}" (Máq. #${ex.machine_number}) do catálogo?`
+      );
+      if (!confirmed) return;
 
       const { error } = await supabase.from('exercises').delete().eq('id', ex.id);
       if (error) {
-        showToast('Erro ao Excluir', error.message, 'error');
+        showToast('Erro ao Excluir', error.message, 'delete');
         return;
       }
 
-      recordAuditLog({
-        where: `Aparelhos (${ex.muscle_group})`,
-        what: `Aparelho excluído`,
-        before: `#${ex.machine_number} — ${ex.name}`,
-        after: 'Removido'
+      await recordAuditLog({
+        actionType: 'Remoção',
+        where: 'Catálogo de Aparelhos',
+        what: `Aparelho excluído: ${ex.name}`,
+        before: `#${ex.machine_number} — ${ex.name} (${ex.muscle_group})`
       });
 
-      showToast('Aparelho Removido', `${ex.name} excluído.`, 'success');
+      showToast('Aparelho Excluído', `${ex.name} removido do catálogo.`, 'delete');
       await loadExercises();
     }
   });
 
   /* ==========================================================================
-     BLOCO: FORMULÁRIOS DE CADASTRO, ACESSÓRIOS E EDIÇÃO DE APARELHOS
+     BLOCO: FORMULÁRIOS DE CADASTRO (MODAL) E EDIÇÃO DE APARELHO
      ========================================================================== */
-  needsAccessoryCheckbox?.addEventListener('change', () => {
-    if (!accessoryWrapper) return;
-    accessoryWrapper.style.display = needsAccessoryCheckbox.checked ? 'flex' : 'none';
-    if (needsAccessoryCheckbox.checked) accessoryTextInput?.focus();
-    else if (accessoryTextInput) {
-      accessoryTextInput.value = '';
-      clearFieldError('exercise-accessory-text', 'err-exercise-accessory');
-    }
+  exerciseHasAccessory?.addEventListener('change', (e) => {
+    if (!exerciseAccessoryWrapper) return;
+    exerciseAccessoryWrapper.style.display = e.target.checked ? 'block' : 'none';
+    if (!e.target.checked && exerciseAccessoryText) exerciseAccessoryText.value = '';
   });
 
-  editNeedsCheckbox?.addEventListener('change', () => {
-    if (!editAccessoryWrapper) return;
-    editAccessoryWrapper.style.display = editNeedsCheckbox.checked ? 'flex' : 'none';
-    if (editNeedsCheckbox.checked) editAccessoryText?.focus();
-    else if (editAccessoryText) {
-      editAccessoryText.value = '';
-      clearFieldError('edit-exercise-accessory-text', 'err-edit-exercise-accessory');
-    }
+  editExerciseHasAccessory?.addEventListener('change', (e) => {
+    if (!editExerciseAccessoryWrapper) return;
+    editExerciseAccessoryWrapper.style.display = e.target.checked ? 'block' : 'none';
+    if (!e.target.checked && editExerciseAccessoryText) editExerciseAccessoryText.value = '';
   });
 
-  globalSearchInput?.addEventListener('input', (e) => {
-    globalSearchTerm = e.target.value;
+  exercisesSearchInput?.addEventListener('input', (e) => {
+    searchTerm = e.target.value;
     renderGroupedExercises();
   });
 
@@ -257,48 +236,65 @@ export function createExercisesManager(state, callbacks) {
       ['exercise-accessory-text', 'err-exercise-accessory']
     ]);
 
-    const machineNumber = document.getElementById('exercise-machine').value.trim().toUpperCase();
+    const machine = document.getElementById('exercise-machine').value.trim();
+    const muscle = document.getElementById('exercise-muscle').value;
     const name = document.getElementById('exercise-name').value.trim();
-    const muscleGroup = document.getElementById('exercise-muscle').value;
     const videoUrl = document.getElementById('exercise-video').value.trim();
-    const needsAcc = needsAccessoryCheckbox?.checked || false;
-    const equipmentNotes = needsAcc ? (accessoryTextInput?.value.trim() || '') : null;
+    const needsAccessory = Boolean(exerciseHasAccessory?.checked);
+    const accessoryNote = needsAccessory ? (exerciseAccessoryText?.value.trim() || '') : '';
 
     let hasError = false;
-    if (!machineNumber) { setFieldError('exercise-machine', 'err-exercise-machine', 'Informe o nº da máquina.'); hasError = true; }
-    if (name.length < 3) { setFieldError('exercise-name', 'err-exercise-name', 'Mínimo 3 letras.'); hasError = true; }
-    if (!isValidYoutubeUrl(videoUrl)) { setFieldError('exercise-video', 'err-exercise-video', 'Link do YouTube inválido.'); hasError = true; }
-    if (needsAcc && equipmentNotes.length < 2) { setFieldError('exercise-accessory-text', 'err-exercise-accessory', 'Descreva o acessório.'); hasError = true; }
+    if (!machine) {
+      setFieldError('exercise-machine', 'err-exercise-machine', 'Informe o número da máquina ou "Livre".');
+      hasError = true;
+    }
+    if (name.length < 2) {
+      setFieldError('exercise-name', 'err-exercise-name', 'Informe o nome do exercício.');
+      hasError = true;
+    }
+    if (!isValidOptionalUrl(videoUrl)) {
+      setFieldError('exercise-video', 'err-exercise-video', 'URL inválida (use http:// ou https://).');
+      hasError = true;
+    }
+    if (needsAccessory && !accessoryNote) {
+      setFieldError('exercise-accessory-text', 'err-exercise-accessory', 'Descreva o acessório obrigatório.');
+      hasError = true;
+    }
     if (hasError) return;
 
     const submitBtn = exerciseForm.querySelector('button[type="submit"]');
     if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Salvando...'; }
 
     const { error } = await supabase.from('exercises').insert([{
-      machine_number: machineNumber,
+      machine_number: machine,
+      muscle_group: muscle,
       name,
-      muscle_group: muscleGroup,
       video_url: videoUrl || null,
-      equipment_notes: equipmentNotes || null
+      equipment_notes: accessoryNote || null
     }]);
 
-    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Salvar Aparelho / Exercício'; }
-    if (error) { showToast('Erro ao Salvar', error.message, 'error'); return; }
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Salvar Aparelho'; }
 
-    recordAuditLog({
-      where: `Aparelhos (${muscleGroup})`,
-      what: `Novo aparelho cadastrado`,
-      before: 'Não existia',
-      after: `#${machineNumber} — ${name}${equipmentNotes ? ` (Req: ${equipmentNotes})` : ''}`
+    if (error) {
+      showToast('Erro ao Cadastrar', error.message, 'delete');
+      return;
+    }
+
+    await recordAuditLog({
+      actionType: 'Adição',
+      where: 'Catálogo de Aparelhos',
+      what: 'Novo aparelho cadastrado',
+      after: `#${machine} — ${name} (${muscle})`
     });
 
     exerciseForm.reset();
-    if (accessoryWrapper) accessoryWrapper.style.display = 'none';
-    showToast('Aparelho Cadastrado!', `Máq. #${machineNumber} — ${name} salvo.`, 'success');
+    if (exerciseAccessoryWrapper) exerciseAccessoryWrapper.style.display = 'none';
+    closeCreateModal();
+    showToast('Aparelho Cadastrado!', `${name} adicionado em ${muscle}.`, 'create');
     await loadExercises();
   });
 
-  editForm?.addEventListener('submit', async (e) => {
+  editExerciseForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearFormErrors([
       ['edit-exercise-machine', 'err-edit-exercise-machine'],
@@ -309,46 +305,65 @@ export function createExercisesManager(state, callbacks) {
 
     const id = document.getElementById('edit-exercise-id').value;
     const prevEx = state.allExercises.find(item => String(item.id) === String(id));
-    const machineNumber = document.getElementById('edit-exercise-machine').value.trim().toUpperCase();
+    const machine = document.getElementById('edit-exercise-machine').value.trim();
+    const muscle = document.getElementById('edit-exercise-muscle').value;
     const name = document.getElementById('edit-exercise-name').value.trim();
-    const muscleGroup = document.getElementById('edit-exercise-muscle').value;
     const videoUrl = document.getElementById('edit-exercise-video').value.trim();
-    const needsAcc = editNeedsCheckbox?.checked || false;
-    const equipmentNotes = needsAcc ? (editAccessoryText?.value.trim() || '') : null;
+    const needsAccessory = Boolean(editExerciseHasAccessory?.checked);
+    const accessoryNote = needsAccessory ? (editExerciseAccessoryText?.value.trim() || '') : '';
 
     let hasError = false;
-    if (!machineNumber) { setFieldError('edit-exercise-machine', 'err-edit-exercise-machine', 'Informe o nº do aparelho.'); hasError = true; }
-    if (name.length < 3) { setFieldError('edit-exercise-name', 'err-edit-exercise-name', 'Mínimo 3 letras.'); hasError = true; }
-    if (!isValidYoutubeUrl(videoUrl)) { setFieldError('edit-exercise-video', 'err-edit-exercise-video', 'Link inválido.'); hasError = true; }
-    if (needsAcc && equipmentNotes.length < 2) { setFieldError('edit-exercise-accessory-text', 'err-edit-exercise-accessory', 'Descreva o acessório.'); hasError = true; }
+    if (!machine) {
+      setFieldError('edit-exercise-machine', 'err-edit-exercise-machine', 'Informe o número da máquina.');
+      hasError = true;
+    }
+    if (name.length < 2) {
+      setFieldError('edit-exercise-name', 'err-edit-exercise-name', 'Informe o nome do exercício.');
+      hasError = true;
+    }
+    if (!isValidOptionalUrl(videoUrl)) {
+      setFieldError('edit-exercise-video', 'err-edit-exercise-video', 'URL inválida.');
+      hasError = true;
+    }
+    if (needsAccessory && !accessoryNote) {
+      setFieldError('edit-exercise-accessory-text', 'err-edit-exercise-accessory', 'Descreva o acessório.');
+      hasError = true;
+    }
     if (hasError) return;
 
     const { error } = await supabase
       .from('exercises')
       .update({
-        machine_number: machineNumber,
+        machine_number: machine,
+        muscle_group: muscle,
         name,
-        muscle_group: muscleGroup,
         video_url: videoUrl || null,
-        equipment_notes: equipmentNotes || null
+        equipment_notes: accessoryNote || null
       })
       .eq('id', id);
 
-    if (error) { showToast('Erro ao Atualizar', error.message, 'error'); return; }
+    if (error) {
+      showToast('Erro ao Atualizar', error.message, 'delete');
+      return;
+    }
 
     if (prevEx) {
-      recordAuditLog({
-        where: `Aparelhos (${muscleGroup})`,
-        what: `Aparelho editado`,
-        before: `#${prevEx.machine_number} — ${prevEx.name}${prevEx.equipment_notes ? ` (${prevEx.equipment_notes})` : ''}`,
-        after: `#${machineNumber} — ${name}${equipmentNotes ? ` (${equipmentNotes})` : ''}`
+      await recordAuditLog({
+        actionType: 'Alteração',
+        where: 'Catálogo de Aparelhos',
+        what: 'Aparelho editado',
+        before: `#${prevEx.machine_number} — ${prevEx.name} (${prevEx.muscle_group})`,
+        after: `#${machine} — ${name} (${muscle})`
       });
     }
 
     window.closeExerciseModal();
-    showToast('Aparelho Atualizado!', 'Alterações salvas.', 'success');
+    showToast('Aparelho Atualizado!', `${name} atualizado com sucesso.`, 'update');
     await loadExercises();
   });
 
-  return { loadExercises };
+  return {
+    loadExercises,
+    openCreateModal
+  };
 }

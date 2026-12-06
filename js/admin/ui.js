@@ -12,57 +12,30 @@ export function escapeHtml(str) {
 }
 
 /* ==========================================================================
-   BLOCO: NOTIFICAÇÕES TOAST E MODAL DE CONFIRMAÇÃO
+   BLOCO: NOTIFICAÇÕES TOAST NA PARTE INFERIOR (CRIAÇÃO, ALTERAÇÃO, EXCLUSÃO)
    ========================================================================== */
-export function showToast(title, message, type = 'success') {
+export function showToast(title, message, type = 'create') {
   const container = document.getElementById('toast-container');
   if (!container) return;
 
-  const toast = document.createElement('div');
-  toast.className = `techgym-toast ${type}`;
-  toast.innerHTML = `
-    <div class="techgym-toast-body">
-      <strong>${escapeHtml(title)}</strong>
-      <p>${escapeHtml(message)}</p>
-    </div>
-  `;
-  container.appendChild(toast);
+  const normalizedType =
+    type === 'success' ? 'create' :
+    type === 'warning' ? 'update' :
+    type === 'error' ? 'delete' : type;
 
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${normalizedType}`;
+  toast.innerHTML = `
+    <span class="toast-title">${escapeHtml(title)}</span>
+    <span class="toast-msg">${escapeHtml(message)}</span>
+  `;
+
+  container.appendChild(toast);
   setTimeout(() => {
     toast.style.opacity = '0';
-    toast.style.transform = 'translateX(20px)';
-    toast.style.transition = 'all 0.2s ease';
+    toast.style.transition = 'opacity 0.2s ease';
     setTimeout(() => toast.remove(), 220);
-  }, 4000);
-}
-
-export function showConfirmDialog(title, text) {
-  return new Promise((resolve) => {
-    const modal = document.getElementById('confirm-modal');
-    const titleEl = document.getElementById('confirm-modal-title');
-    const textEl = document.getElementById('confirm-modal-text');
-    const okBtn = document.getElementById('confirm-modal-ok');
-    const cancelBtn = document.getElementById('confirm-modal-cancel');
-
-    if (!modal || !okBtn || !cancelBtn) {
-      resolve(window.confirm(text));
-      return;
-    }
-
-    titleEl.textContent = title;
-    textEl.textContent = text;
-    modal.style.display = 'flex';
-
-    const cleanup = (result) => {
-      modal.style.display = 'none';
-      okBtn.onclick = null;
-      cancelBtn.onclick = null;
-      resolve(result);
-    };
-
-    okBtn.onclick = () => cleanup(true);
-    cancelBtn.onclick = () => cleanup(false);
-  });
+  }, 3600);
 }
 
 /* ==========================================================================
@@ -142,67 +115,22 @@ export function isValidYoutubeUrl(url) {
 /* ==========================================================================
    BLOCO: HISTÓRICO DE AUDITORIA PERSISTENTE (AÇÃO, DESCRIÇÃO, DATA, HORA E ADMIN)
    ========================================================================== */
-import { supabase } from '../config.js';
-
-let currentAdminName = 'Administrador';
-let auditLogsCache = [];
-
-export function setCurrentAdminName(name) {
-  if (name && name.trim()) currentAdminName = name.trim();
-}
-
-export async function initAuditLogUI() {
-  const toggleBtn = document.getElementById('audit-log-toggle');
-  const popover = document.getElementById('audit-log-popover');
-  const clearBtn = document.getElementById('audit-log-clear');
-
-  toggleBtn?.addEventListener('click', async (e) => {
-    e.stopPropagation();
-    if (!popover) return;
-    const isOpening = popover.style.display === 'none';
-    popover.style.display = isOpening ? 'block' : 'none';
-    if (isOpening) await loadAuditLogsFromDB();
-  });
-
-  clearBtn?.addEventListener('click', async () => {
-    await supabase.from('admin_audit_logs').delete().neq('id', '00000000-0000-0000-0000-000000000000');
-    auditLogsCache = [];
-    renderAuditLogs();
-  });
-
-  document.addEventListener('click', (e) => {
-    if (popover && popover.style.display === 'block' && !popover.contains(e.target) && e.target !== toggleBtn) {
-      popover.style.display = 'none';
-    }
-  });
-
-  await loadAuditLogsFromDB();
-}
-
-export async function loadAuditLogsFromDB() {
-  const { data, error } = await supabase
-    .from('admin_audit_logs')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(40);
-
-  if (!error && data) {
-    auditLogsCache = data;
-    renderAuditLogs();
-  }
-}
-
 export async function recordAuditLog({ actionType, where, what, before, after }) {
   const resolvedAction = actionType || (
-    after === 'Removido' ? 'Exclusão' : (before === 'Não existia' || before === 'Não cadastrado' || before === 'Não constava' ? 'Adição' : 'Alteração')
+    after === 'Removido' ? 'Remoção' :
+    (!before || before === 'Não existia' || before === 'Não cadastrado' || before === 'Não constava' ? 'Adição' : 'Alteração')
   );
+
+  // Evita valores redundantes em Adição ou Remoção
+  const cleanBefore = resolvedAction === 'Adição' ? null : (before || null);
+  const cleanAfter = resolvedAction === 'Remoção' ? null : (after || null);
 
   const entry = {
     action_type: resolvedAction,
     where_label: where,
     description: what,
-    before_val: before || null,
-    after_val: after || null,
+    before_val: cleanBefore,
+    after_val: cleanAfter,
     admin_name: currentAdminName,
     created_at: new Date().toISOString()
   };
@@ -229,25 +157,36 @@ function renderAuditLogs() {
     const dt = entry.created_at ? new Date(entry.created_at) : new Date();
     const dateStr = dt.toLocaleDateString('pt-BR');
     const timeStr = dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    const badgeClass = entry.action_type === 'Exclusão'
-      ? 'badge-red'
-      : (entry.action_type === 'Adição' ? 'badge-dark' : 'badge');
+
+    const actionNorm = entry.action_type === 'Exclusão' ? 'Remoção' : (entry.action_type || 'Alteração');
+    const badgeClass =
+      actionNorm === 'Adição' ? 'audit-badge-create' :
+      actionNorm === 'Remoção' ? 'audit-badge-delete' : 'audit-badge-update';
+
+    let diffHtml = '';
+    if (actionNorm === 'Adição' && entry.after_val) {
+      diffHtml = `<div class="audit-diff-row"><span class="audit-after">${escapeHtml(entry.after_val)}</span></div>`;
+    } else if (actionNorm === 'Remoção' && entry.before_val) {
+      diffHtml = `<div class="audit-diff-row"><span class="audit-before">Antes: ${escapeHtml(entry.before_val)}</span></div>`;
+    } else if (entry.before_val || entry.after_val) {
+      diffHtml = `
+        <div class="audit-diff-row">
+          <span class="audit-before">${escapeHtml(entry.before_val || 'Vazio')}</span>
+          <span>→</span>
+          <span class="audit-after">${escapeHtml(entry.after_val || 'Atualizado')}</span>
+        </div>
+      `;
+    }
 
     return `
       <div class="audit-entry">
         <div class="audit-entry-top">
-          <span class="badge ${badgeClass}">${escapeHtml(entry.action_type || 'Alteração')}</span>
+          <span class="badge ${badgeClass}">${escapeHtml(actionNorm)}</span>
           <span class="audit-entry-time">${dateStr} às ${timeStr}</span>
         </div>
         <div class="audit-entry-where" style="margin-top:4px;">${escapeHtml(entry.where_label || '')}</div>
         <div class="audit-entry-what">${escapeHtml(entry.description || '')}</div>
-        ${(entry.before_val || entry.after_val) ? `
-          <div class="audit-diff-row">
-            <span class="audit-before">${escapeHtml(entry.before_val || 'Vazio')}</span>
-            <span>→</span>
-            <span class="audit-after">${escapeHtml(entry.after_val || 'Removido')}</span>
-          </div>
-        ` : ''}
+        ${diffHtml}
         <div style="margin-top:6px; font-size:0.71rem; color:var(--text-secondary); font-weight:700;">
           Admin: ${escapeHtml(entry.admin_name || currentAdminName)}
         </div>

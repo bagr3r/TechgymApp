@@ -93,10 +93,7 @@ const openStudentWorkout = async (studentId) => {
 const workoutBuilder = createWorkoutBuilder(state, {
   onQuickCreateExercise: async (name) => {
     await switchAdminTab('tab-aparelhos');
-    const nameInput = document.getElementById('exercise-name');
-    if (nameInput) nameInput.value = name;
-    document.getElementById('exercise-machine')?.focus();
-    showToast('Novo Aparelho', 'Informe o número da máquina e o grupo muscular.', 'success');
+    exercisesManager.openCreateModal(name);
   },
   onPlansMutated: () => refreshDashboardMetrics(state.allStudents, openStudentWorkout)
 });

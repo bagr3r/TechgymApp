@@ -149,14 +149,15 @@ export function createWorkoutBuilder(state, callbacks) {
       let statusHtml = '';
 
       if (st.hasPlan) {
-        const refDate = st.createdAt || new Date();
+        const refDate = st.createdAt && !Number.isNaN(st.createdAt.getTime()) ? st.createdAt : new Date();
         const diffDays = Math.max(0, Math.floor((Date.now() - refDate.getTime()) / (1000 * 60 * 60 * 24)));
-        const exactDate = refDate.toLocaleDateString('pt-BR');
+        const exactDate = refDate.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const exactTime = refDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
         const ageText = diffDays === 0 ? 'Criada hoje' : `Há ${diffDays} ${diffDays === 1 ? 'dia' : 'dias'}`;
 
         statusHtml = `
           <span class="status-pill-active">Tem ficha</span>
-          <span class="plan-days-age" title="Data exata de criação: ${exactDate}">${ageText}</span>
+          <span class="plan-days-age" title="Criada em ${exactDate} às ${exactTime}">${ageText}</span>
           <span class="badge">${escapeHtml(st.planInfo.splitType)}</span>
         `;
       } else {
@@ -212,6 +213,11 @@ export function createWorkoutBuilder(state, callbacks) {
       return;
     }
 
+    const refDate = planInfo.earliestCreatedAt ? new Date(planInfo.earliestCreatedAt) : null;
+    const createdLabel = refDate && !Number.isNaN(refDate.getTime())
+      ? ` • Criada em ${refDate.toLocaleDateString('pt-BR')} às ${refDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
+      : '';
+
     const groupedByDay = {};
     planInfo.items.forEach(item => {
       if (!groupedByDay[item.division]) groupedByDay[item.division] = [];
@@ -225,7 +231,7 @@ export function createWorkoutBuilder(state, callbacks) {
         <div>
           <h3 style="font-size:1.1rem; font-weight:900;">${escapeHtml(student.full_name)}</h3>
           <span style="font-size:0.78rem; color:var(--text-secondary); font-weight:700;">
-            Divisão ${escapeHtml(planInfo.splitType)} • ${planInfo.items.length} exercícios
+            Divisão ${escapeHtml(planInfo.splitType)} • ${planInfo.items.length} exercícios${createdLabel}
           </span>
         </div>
         <button type="button" class="btn-dark btn-sm" id="preview-edit-btn">Editar Ficha</button>
@@ -571,7 +577,7 @@ export function createWorkoutBuilder(state, callbacks) {
       .eq('template_id', templateId);
 
     if (error || !items?.length) {
-      showToast('Erro no Modelo', 'Não foi possível carregar os itens deste modelo.', 'error');
+      showToast('Erro no Modelo', 'Não foi possível carregar os itens deste modelo.', 'delete');
       return;
     }
 
@@ -670,7 +676,7 @@ export function createWorkoutBuilder(state, callbacks) {
     );
     if (!ok) return;
     restoreFromOriginalSnapshot();
-    showToast('Alterações Canceladas', 'A ficha voltou ao estado salvo.', 'success');
+    showToast('Alterações Canceladas', 'A ficha voltou ao estado salvo.', 'update');
   });
 
   saveWorkoutBatchBtn?.addEventListener('click', async () => {
@@ -681,6 +687,7 @@ export function createWorkoutBuilder(state, callbacks) {
 
     const student = state.allStudents.find(s => String(s.id) === String(editingStudentId));
     const studentName = student?.full_name || 'Aluno';
+    const hadPreviousPlan = originalStudentPlans.length > 0;
     const logsToRecord = [];
 
     try {
@@ -690,11 +697,10 @@ export function createWorkoutBuilder(state, callbacks) {
           const ex = Array.isArray(oldItem?.exercises) ? oldItem.exercises[0] : oldItem?.exercises;
           if (oldItem) {
             logsToRecord.push({
-              actionType: 'Exclusão',
+              actionType: 'Remoção',
               where: `Ficha: ${studentName} (Treino ${oldItem.division})`,
               what: `Exercício removido: ${ex?.name || 'Aparelho'}`,
-              before: `${oldItem.sets}x${oldItem.reps}`,
-              after: 'Removido'
+              before: `${oldItem.sets}x${oldItem.reps}`
             });
           }
         });
@@ -727,7 +733,6 @@ export function createWorkoutBuilder(state, callbacks) {
             actionType: 'Adição',
             where: `Ficha: ${studentName} (Treino ${item.division})`,
             what: `Novo exercício: ${ex?.name || 'Aparelho'}`,
-            before: 'Não constava',
             after: `${item.sets}x${item.reps} (${item.rest_seconds}s)`
           });
         });
@@ -786,11 +791,15 @@ export function createWorkoutBuilder(state, callbacks) {
       await loadStudentPlansIntoModal(editingStudentId);
       await reloadAllPlansIndex();
       await callbacks.onPlansMutated();
-      showToast('Ficha Salva!', 'Todas as alterações foram gravadas no banco.', 'success');
+      showToast(
+        hadPreviousPlan ? 'Ficha Atualizada!' : 'Ficha Criada!',
+        'Todas as alterações foram gravadas com sucesso.',
+        hadPreviousPlan ? 'update' : 'create'
+      );
     } catch (err) {
       saveWorkoutBatchBtn.disabled = false;
       saveWorkoutBatchBtn.textContent = 'Salvar Ficha *';
-      showToast('Erro ao Salvar', err?.message || 'Falha ao gravar alterações.', 'error');
+      showToast('Erro ao Salvar', err?.message || 'Falha ao gravar alterações.', 'delete');
     }
   });
 
@@ -823,11 +832,11 @@ export function createWorkoutBuilder(state, callbacks) {
 
   saveTemplateBtn?.addEventListener('click', async () => {
     if (!editingStudentId || !currentStudentPlans.length) {
-      showToast('Ficha Vazia', 'Adicione exercícios antes de salvar como modelo.', 'error');
+      showToast('Ficha Vazia', 'Adicione exercícios antes de salvar como modelo.', 'delete');
       return;
     }
     if (state.hasUnsavedPlanChanges) {
-      showToast('Salve a ficha primeiro', 'Clique em "Salvar Ficha *" antes de exportar como modelo.', 'error');
+      showToast('Salve a ficha primeiro', 'Clique em "Salvar Ficha *" antes de exportar como modelo.', 'update');
       return;
     }
 
@@ -845,7 +854,7 @@ export function createWorkoutBuilder(state, callbacks) {
       .single();
 
     if (tplError || !newTpl) {
-      showToast('Erro ao Salvar Modelo', tplError?.message || 'Falha inesperada.', 'error');
+      showToast('Erro ao Salvar Modelo', tplError?.message || 'Falha inesperada.', 'delete');
       return;
     }
 
@@ -865,11 +874,10 @@ export function createWorkoutBuilder(state, callbacks) {
       actionType: 'Adição',
       where: 'Biblioteca de Modelos',
       what: `Novo modelo padrão criado (${activeSplitType})`,
-      before: 'Não existia',
       after: templateName.trim()
     });
 
-    showToast('Modelo Salvo!', 'Novo modelo adicionado à biblioteca.', 'success');
+    showToast('Modelo Salvo!', 'Novo modelo adicionado à biblioteca.', 'create');
     await loadTemplates();
   });
 

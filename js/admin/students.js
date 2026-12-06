@@ -9,25 +9,49 @@ import {
 } from './ui.js';
 
 export function createStudentsManager(state, callbacks) {
+  const createStudentModal = document.getElementById('create-student-modal');
+  const openCreateStudentBtn = document.getElementById('open-create-student-modal-btn');
+  const closeCreateStudentBtn = document.getElementById('close-create-student-modal-btn');
+  const cancelCreateStudentBtn = document.getElementById('cancel-create-student-btn');
+
   const studentForm = document.getElementById('student-form');
   const studentCpfInput = document.getElementById('student-cpf');
   const studentUsernameInput = document.getElementById('student-username');
   const studentsSearchInput = document.getElementById('students-search');
   const studentsList = document.getElementById('students-list');
-  const planStudentSelect = document.getElementById('plan-student');
   const editStudentModal = document.getElementById('edit-student-modal');
   const editStudentForm = document.getElementById('edit-student-form');
 
-  let lastCheckinMap = {};
   let searchTerm = '';
   let usernameManuallyEdited = false;
+
+  const openCreateModal = () => {
+    if (!createStudentModal) return;
+    studentForm?.reset();
+    usernameManuallyEdited = false;
+    clearFormErrors([
+      ['student-name', 'err-student-name'],
+      ['student-username', 'err-student-username'],
+      ['student-cpf', 'err-student-cpf']
+    ]);
+    createStudentModal.style.display = 'flex';
+    document.getElementById('student-name')?.focus();
+  };
+
+  const closeCreateModal = () => {
+    if (createStudentModal) createStudentModal.style.display = 'none';
+  };
+
+  openCreateStudentBtn?.addEventListener('click', openCreateModal);
+  closeCreateStudentBtn?.addEventListener('click', closeCreateModal);
+  cancelCreateStudentBtn?.addEventListener('click', closeCreateModal);
 
   window.closeStudentModal = () => {
     if (editStudentModal) editStudentModal.style.display = 'none';
   };
 
   /* ==========================================================================
-     BLOCO: RENDERIZAÇÃO DA TABELA E CARREGAMENTO DO BANCO
+     BLOCO: RENDERIZAÇÃO DA TABELA (SEM COLUNA ÚLTIMO TREINO)
      ========================================================================== */
   function renderStudentsTable() {
     if (!studentsList) return;
@@ -40,29 +64,22 @@ export function createStudentsManager(state, callbacks) {
     );
 
     if (!filtered.length) {
-      studentsList.innerHTML = '<tr><td colspan="5" class="empty-state">Nenhum aluno encontrado.</td></tr>';
+      studentsList.innerHTML = '<tr><td colspan="4" class="empty-state">Nenhum aluno encontrado.</td></tr>';
       return;
     }
 
-    studentsList.innerHTML = filtered.map(st => {
-      const lastDate = lastCheckinMap[st.id]
-        ? new Date(lastCheckinMap[st.id] + 'T00:00:00').toLocaleDateString('pt-BR')
-        : 'Nunca treinou';
-
-      return `
-        <tr>
-          <td><strong>${escapeHtml(st.full_name)}</strong></td>
-          <td><span class="badge">${escapeHtml(st.username || '—')}</span></td>
-          <td><span class="badge badge-red">${escapeHtml(st.plan_type || 'Mensal')}</span></td>
-          <td><span class="badge">${lastDate}</span></td>
-          <td class="actions-cell">
-            <button type="button" class="btn-sm btn-dark" data-workout-id="${st.id}">Ficha</button>
-            <button type="button" class="btn-sm btn-outline" data-edit-id="${st.id}">Editar</button>
-            <button type="button" class="btn-sm btn-danger" data-delete-id="${st.id}">Excluir</button>
-          </td>
-        </tr>
-      `;
-    }).join('');
+    studentsList.innerHTML = filtered.map(st => `
+      <tr>
+        <td><strong>${escapeHtml(st.full_name)}</strong></td>
+        <td><span class="badge">${escapeHtml(st.username || '—')}</span></td>
+        <td><span class="badge badge-red">${escapeHtml(st.plan_type || 'Mensal')}</span></td>
+        <td class="actions-cell">
+          <button type="button" class="btn-sm btn-dark" data-workout-id="${st.id}">Ficha</button>
+          <button type="button" class="btn-sm btn-outline" data-edit-id="${st.id}">Editar</button>
+          <button type="button" class="btn-sm btn-danger" data-delete-id="${st.id}">Excluir</button>
+        </td>
+      </tr>
+    `).join('');
   }
 
   async function loadStudents() {
@@ -73,40 +90,17 @@ export function createStudentsManager(state, callbacks) {
       .order('full_name', { ascending: true });
 
     if (error) {
-      showToast('Erro ao carregar alunos', error.message, 'error');
+      showToast('Erro ao carregar alunos', error.message, 'delete');
       return;
     }
 
     state.allStudents = profiles || [];
-
-    const { data: attendanceData } = await supabase
-      .from('attendance')
-      .select('student_id, check_in_date')
-      .order('check_in_date', { ascending: false });
-
-    lastCheckinMap = {};
-    (attendanceData || []).forEach(item => {
-      if (!lastCheckinMap[item.student_id]) lastCheckinMap[item.student_id] = item.check_in_date;
-    });
-
-    if (planStudentSelect) {
-      const prev = planStudentSelect.value;
-      planStudentSelect.innerHTML = '<option value="">Selecione o aluno...</option>';
-      state.allStudents.forEach(st => {
-        const opt = document.createElement('option');
-        opt.value = st.id;
-        opt.textContent = st.full_name;
-        planStudentSelect.appendChild(opt);
-      });
-      if (prev) planStudentSelect.value = prev;
-    }
-
     renderStudentsTable();
     await callbacks.onStudentsChanged();
   }
 
   /* ==========================================================================
-     BLOCO: AÇÕES DA TABELA (ABRIR FICHA, ABRIR MODAL EDITAR E EXCLUIR ALUNO)
+     BLOCO: AÇÕES DA TABELA (ABRIR FICHA, MODAL EDITAR E EXCLUIR ALUNO)
      ========================================================================== */
   studentsList?.addEventListener('click', async (e) => {
     const workoutBtn = e.target.closest('[data-workout-id]');
@@ -145,20 +139,19 @@ export function createStudentsManager(state, callbacks) {
 
       const { error } = await supabase.rpc('admin_delete_student', { target_user_id: st.id });
       if (error) {
-        showToast('Erro ao Excluir', error.message, 'error');
+        showToast('Erro ao Excluir', error.message, 'delete');
         return;
       }
 
       await recordAuditLog({
-        actionType: 'Exclusão',
+        actionType: 'Remoção',
         where: 'Gestão de Alunos',
         what: `Aluno excluído: ${st.full_name}`,
-        before: `${st.full_name} (${st.plan_type || 'Mensal'})`,
-        after: 'Removido'
+        before: `${st.full_name} (@${st.username || '—'} • ${st.plan_type || 'Mensal'})`
       });
 
       callbacks.onStudentDeleted(st.id);
-      showToast('Aluno Excluído', `${st.full_name} foi removido do sistema.`, 'success');
+      showToast('Aluno Excluído', `${st.full_name} foi removido do sistema.`, 'delete');
       await loadStudents();
     }
   });
@@ -251,7 +244,7 @@ export function createStudentsManager(state, callbacks) {
     if (signUpError) {
       if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Cadastrar Aluno'; }
       setFieldError('student-username', 'err-student-username', 'Usuário já possui conta ativa.');
-      showToast('Erro no Cadastro', signUpError.message, 'error');
+      showToast('Erro no Cadastro', signUpError.message, 'delete');
       return;
     }
 
@@ -269,14 +262,14 @@ export function createStudentsManager(state, callbacks) {
       actionType: 'Adição',
       where: 'Gestão de Alunos',
       what: `Novo aluno matriculado`,
-      before: 'Não cadastrado',
       after: `${fullName} (@${rawUsername} • ${planType})`
     });
 
     if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Cadastrar Aluno'; }
     studentForm.reset();
     usernameManuallyEdited = false;
-    showToast('Aluno Cadastrado!', `${fullName} (${planType}) cadastrado.`, 'success');
+    closeCreateModal();
+    showToast('Aluno Cadastrado!', `${fullName} (${planType}) adicionado com sucesso.`, 'create');
     await loadStudents();
   });
 
@@ -313,7 +306,7 @@ export function createStudentsManager(state, callbacks) {
       .eq('id', id);
 
     if (error) {
-      showToast('Erro ao Atualizar', error.message, 'error');
+      showToast('Erro ao Atualizar', error.message, 'delete');
       return;
     }
 
@@ -328,7 +321,7 @@ export function createStudentsManager(state, callbacks) {
     }
 
     window.closeStudentModal();
-    showToast('Aluno Atualizado!', 'Dados salvos com sucesso.', 'success');
+    showToast('Aluno Atualizado!', 'Dados salvos com sucesso.', 'update');
     await loadStudents();
   });
 
