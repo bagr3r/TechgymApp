@@ -614,6 +614,9 @@ export function createWorkoutBuilder(state, callbacks) {
       selectedStudentId = card.dataset.selectStudent;
       renderStudentsDirectory();
       renderStudentPreview(selectedStudentId);
+      if (window.innerWidth <= 768 && previewPanelEl) {
+        previewPanelEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
   });
 

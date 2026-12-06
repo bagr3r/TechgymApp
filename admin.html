@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Techgym Academia | Painel Administrativo</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#E11D2A">
@@ -56,7 +56,7 @@
   </header>
 
   <!-- ======================================================================
-       BLOCO: LAYOUT PRINCIPAL (SIDEBAR + ÁREA DE CONTEÚDO)
+       BLOCO: LAYOUT PRINCIPAL (SIDEBAR DESKTOP + BOTTOM BAR MOBILE + CONTEÚDO)
        ====================================================================== -->
   <div class="admin-layout">
     <aside class="sidebar">
@@ -64,10 +64,48 @@
         <span class="sidebar-title">Menu Lateral</span>
       </div>
       <nav class="sidebar-nav" aria-label="Menu Lateral">
-        <button type="button" class="side-btn active" data-tab="tab-dashboard">Dashboard</button>
-        <button type="button" class="side-btn" data-tab="tab-fichas">Fichas de Treino</button>
-        <button type="button" class="side-btn" data-tab="tab-alunos">Alunos</button>
-        <button type="button" class="side-btn" data-tab="tab-aparelhos">Aparelhos</button>
+        <button type="button" class="side-btn active" data-tab="tab-dashboard" title="Dashboard" aria-label="Dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+            <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+            <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+          </svg>
+          <span class="nav-label">Dashboard</span>
+        </button>
+
+        <button type="button" class="side-btn" data-tab="tab-fichas" title="Fichas de Treino" aria-label="Fichas de Treino">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+            <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+            <path d="M9 12h6"></path>
+            <path d="M9 16h4"></path>
+          </svg>
+          <span class="nav-label">Fichas de Treino</span>
+        </button>
+
+        <button type="button" class="side-btn" data-tab="tab-alunos" title="Alunos" aria-label="Alunos">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span class="nav-label">Alunos</span>
+        </button>
+
+        <button type="button" class="side-btn" data-tab="tab-aparelhos" title="Aparelhos" aria-label="Aparelhos">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.5 6.5h11"></path>
+            <path d="M6.5 17.5h11"></path>
+            <path d="M3 10v4"></path>
+            <path d="M6 8v8"></path>
+            <path d="M18 8v8"></path>
+            <path d="M21 10v4"></path>
+            <path d="M6 12h12"></path>
+          </svg>
+          <span class="nav-label">Aparelhos</span>
+        </button>
       </nav>
     </aside>
 
@@ -83,46 +121,48 @@
           </div>
         </header>
 
-        <!-- Sub-bloco: KPIs Principais Clicáveis -->
-        <div class="kpi-grid kpi-grid-3">
-          <div class="kpi-card kpi-clickable active" id="kpi-card-active" data-kpi-filter="active" role="button" tabindex="0">
-            <span class="kpi-label">Alunos ativos</span>
-            <strong class="kpi-value" id="kpi-active-students">—</strong>
-            <span class="kpi-sub">Total cadastrado na academia</span>
-          </div>
-
-          <div class="kpi-card kpi-clickable" id="kpi-card-with-plan" data-kpi-filter="with_plan" role="button" tabindex="0">
-            <span class="kpi-label">Alunos com ficha</span>
-            <strong class="kpi-value" id="kpi-with-plan">—</strong>
-            <span class="kpi-sub">Treinos montados e ativos</span>
-          </div>
-
-          <div class="kpi-card kpi-clickable" id="kpi-card-without-plan" data-kpi-filter="without_plan" role="button" tabindex="0">
-            <span class="kpi-label">Alunos sem ficha</span>
-            <strong class="kpi-value kpi-red" id="kpi-without-plan">—</strong>
-            <span class="kpi-sub">Aguardando montagem</span>
-          </div>
-        </div>
-
-        <!-- Sub-bloco: Gráfico + Lista Dinâmica do Filtro Selecionado -->
-        <div class="dashboard-split">
-          <div class="dash-box">
-            <h3>Distribuição por Tipo de Plano</h3>
-            <div class="chart-bars" id="plans-chart">
-              <div class="empty-state">Carregando dados...</div>
+        <div class="tab-body-inner">
+          <!-- Sub-bloco: KPIs Principais Clicáveis -->
+          <div class="kpi-grid kpi-grid-3">
+            <div class="kpi-card kpi-clickable active" id="kpi-card-active" data-kpi-filter="active" role="button" tabindex="0">
+              <span class="kpi-label">Alunos ativos</span>
+              <strong class="kpi-value" id="kpi-active-students">—</strong>
+              <span class="kpi-sub">Total cadastrado na academia</span>
             </div>
-            <div id="dash-top-plan-footer" class="dash-plan-footer">
-              Plano mais usado: <strong>—</strong>
+
+            <div class="kpi-card kpi-clickable" id="kpi-card-with-plan" data-kpi-filter="with_plan" role="button" tabindex="0">
+              <span class="kpi-label">Alunos com ficha</span>
+              <strong class="kpi-value" id="kpi-with-plan">—</strong>
+              <span class="kpi-sub">Treinos montados e ativos</span>
+            </div>
+
+            <div class="kpi-card kpi-clickable" id="kpi-card-without-plan" data-kpi-filter="without_plan" role="button" tabindex="0">
+              <span class="kpi-label">Alunos sem ficha</span>
+              <strong class="kpi-value kpi-red" id="kpi-without-plan">—</strong>
+              <span class="kpi-sub">Aguardando montagem</span>
             </div>
           </div>
 
-          <div class="dash-box">
-            <div class="dash-box-header-inline">
-              <h3 id="dash-filtered-title">Alunos Ativos</h3>
-              <span class="badge badge-dark" id="dash-filtered-count">0</span>
+          <!-- Sub-bloco: Gráfico + Lista Dinâmica do Filtro Selecionado -->
+          <div class="dashboard-split">
+            <div class="dash-box">
+              <h3>Distribuição por Tipo de Plano</h3>
+              <div class="chart-bars" id="plans-chart">
+                <div class="empty-state">Carregando dados...</div>
+              </div>
+              <div id="dash-top-plan-footer" class="dash-plan-footer">
+                Plano mais usado: <strong>—</strong>
+              </div>
             </div>
-            <div id="dash-filtered-list" class="pending-list">
-              <div class="empty-state">Carregando alunos...</div>
+
+            <div class="dash-box">
+              <div class="dash-box-header-inline">
+                <h3 id="dash-filtered-title">Alunos Ativos</h3>
+                <span class="badge badge-dark" id="dash-filtered-count">0</span>
+              </div>
+              <div id="dash-filtered-list" class="pending-list">
+                <div class="empty-state">Carregando alunos...</div>
+              </div>
             </div>
           </div>
         </div>
@@ -135,47 +175,49 @@
         <header class="content-header">
           <div>
             <h2>Montagem de Fichas de Treino</h2>
-            <p>Selecione um aluno na lista ao lado para visualizar ou editar sua ficha.</p>
+            <p>Selecione um aluno na lista para visualizar ou editar sua ficha.</p>
           </div>
         </header>
 
-        <div class="fichas-workspace-grid">
-          <!-- Coluna Esquerda: Pesquisa, Filtros e Lista de Usuários -->
-          <div class="fichas-left-column">
-            <div class="fichas-filters-row">
-              <div class="field-group" style="margin: 0;">
-                <input type="search" id="fichas-student-search" placeholder="Pesquisar por nome...">
+        <div class="tab-body-inner">
+          <div class="fichas-workspace-grid">
+            <!-- Coluna Esquerda: Pesquisa, Filtros e Lista de Usuários -->
+            <div class="fichas-left-column">
+              <div class="fichas-filters-row">
+                <div class="field-group" style="margin: 0;">
+                  <input type="search" id="fichas-student-search" placeholder="Pesquisar por nome...">
+                </div>
+
+                <div class="fichas-filter-selects">
+                  <select id="filter-plan-status" title="Filtrar por status da ficha">
+                    <option value="all">Status: Todos</option>
+                    <option value="pending">Aguardando ficha</option>
+                    <option value="has_plan">Tem ficha</option>
+                  </select>
+
+                  <select id="filter-plan-split" title="Filtrar por divisão de treino">
+                    <option value="all">Divisão: Todas</option>
+                    <option value="Full body">Full body</option>
+                    <option value="AB">AB</option>
+                    <option value="ABC">ABC</option>
+                    <option value="ABCD">ABCD</option>
+                    <option value="ABCDE">ABCDE</option>
+                  </select>
+                </div>
               </div>
 
-              <div class="fichas-filter-selects" style="grid-template-columns: 1fr 1fr;">
-                <select id="filter-plan-status" title="Filtrar por status da ficha">
-                  <option value="all">Status: Todos</option>
-                  <option value="pending">Aguardando ficha</option>
-                  <option value="has_plan">Tem ficha</option>
-                </select>
-
-                <select id="filter-plan-split" title="Filtrar por divisão de treino">
-                  <option value="all">Divisão: Todas</option>
-                  <option value="Full body">Full body</option>
-                  <option value="AB">AB</option>
-                  <option value="ABC">ABC</option>
-                  <option value="ABCD">ABCD</option>
-                  <option value="ABCDE">ABCDE</option>
-                </select>
+              <div id="fichas-students-list" class="fichas-users-list">
+                <div class="empty-state">Carregando lista de alunos...</div>
               </div>
             </div>
 
-            <div id="fichas-students-list" class="fichas-users-list">
-              <div class="empty-state">Carregando lista de alunos...</div>
-            </div>
+            <!-- Coluna Direita: Visualizador de Ficha (Pessoa Selecionada) -->
+            <aside class="fichas-right-viewer" id="workout-preview-panel">
+              <div class="empty-state" style="padding: 48px 20px;">
+                Selecione um aluno na lista ao lado para visualizar a ficha de treino.
+              </div>
+            </aside>
           </div>
-
-          <!-- Coluna Direita: Visualizador de Ficha (Pessoa Selecionada) -->
-          <aside class="fichas-right-viewer" id="workout-preview-panel">
-            <div class="empty-state" style="padding: 48px 20px;">
-              Selecione um aluno na lista ao lado para visualizar a ficha de treino.
-            </div>
-          </aside>
         </div>
       </article>
 
@@ -183,7 +225,7 @@
            BLOCO: ABA 03 — LISTAGEM DE ALUNOS (CADASTRO EM MODAL)
            ================================================================ -->
       <article id="tab-alunos" class="content-card tab-panel">
-        <header class="content-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <header class="content-header content-header-with-action">
           <div>
             <h2>Gerenciamento de Alunos</h2>
             <p>Gerencie cadastros, planos de assinatura e fichas de treino.</p>
@@ -193,26 +235,28 @@
           </button>
         </header>
 
-        <div class="section-block" style="border-bottom:none; padding-bottom:0;">
-          <div class="table-header-row">
-            <h3 class="section-title" style="margin:0;">Alunos Cadastrados</h3>
-            <input type="search" id="students-search" class="table-search-input" placeholder="Buscar aluno por nome, usuário ou plano...">
-          </div>
+        <div class="tab-body-inner">
+          <div class="section-block" style="border-bottom:none; padding-bottom:0; margin-bottom:0;">
+            <div class="table-header-row">
+              <h3 class="section-title" style="margin:0;">Alunos Cadastrados</h3>
+              <input type="search" id="students-search" class="table-search-input" placeholder="Buscar aluno por nome, usuário ou plano...">
+            </div>
 
-          <div class="table-responsive">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Aluno</th>
-                  <th>Usuário</th>
-                  <th>Plano</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
-              <tbody id="students-list">
-                <tr><td colspan="4" class="empty-state">Carregando alunos...</td></tr>
-              </tbody>
-            </table>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Aluno</th>
+                    <th>Usuário</th>
+                    <th>Plano</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="students-list">
+                  <tr><td colspan="4" class="empty-state">Carregando alunos...</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </article>
@@ -221,7 +265,7 @@
            BLOCO: ABA 04 — CATÁLOGO DE APARELHOS E EXERCÍCIOS (CADASTRO EM MODAL)
            ================================================================ -->
       <article id="tab-aparelhos" class="content-card tab-panel">
-        <header class="content-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <header class="content-header content-header-with-action">
           <div>
             <h2>Catálogo de Aparelhos e Exercícios</h2>
             <p>Lista organizada por grupamento muscular com numeração da academia.</p>
@@ -231,13 +275,15 @@
           </button>
         </header>
 
-        <div class="section-block" style="border-bottom:none; padding-bottom:0;">
-          <div class="table-header-row">
-            <h3 class="section-title" style="margin:0;">Aparelhos por Grupamento Muscular</h3>
-            <input type="search" id="exercises-search" class="table-search-input" placeholder="Buscar por nome, nº ou músculo...">
-          </div>
-          <div id="exercises-grouped-container">
-            <div class="empty-state">Carregando catálogo...</div>
+        <div class="tab-body-inner">
+          <div class="section-block" style="border-bottom:none; padding-bottom:0; margin-bottom:0;">
+            <div class="table-header-row">
+              <h3 class="section-title" style="margin:0;">Aparelhos por Grupamento Muscular</h3>
+              <input type="search" id="exercises-search" class="table-search-input" placeholder="Buscar por nome, nº ou músculo...">
+            </div>
+            <div id="exercises-grouped-container">
+              <div class="empty-state">Carregando catálogo...</div>
+            </div>
           </div>
         </div>
       </article>
@@ -285,7 +331,7 @@
           </select>
         </div>
 
-        <div class="span-2" style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+        <div class="span-2 modal-footer-actions">
           <button type="button" onclick="closeStudentModal()" class="btn-outline">Cancelar</button>
           <button type="submit" class="btn-primary">Salvar Alterações</button>
         </div>
@@ -349,7 +395,7 @@
           </div>
         </div>
 
-        <div class="span-2" style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+        <div class="span-2 modal-footer-actions">
           <button type="button" onclick="closeExerciseModal()" class="btn-outline">Cancelar</button>
           <button type="submit" class="btn-primary">Salvar Alterações</button>
         </div>
@@ -362,7 +408,7 @@
     <div class="admin-modal-card" style="max-width: 440px;">
       <h3 id="confirm-modal-title" style="margin-bottom: 8px;">Confirmar Ação</h3>
       <p id="confirm-modal-msg" style="color: var(--text-secondary); font-size: 0.92rem; margin-bottom: 20px;"></p>
-      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+      <div class="modal-footer-actions">
         <button type="button" id="confirm-modal-cancel" class="btn-outline">Cancelar</button>
         <button type="button" id="confirm-modal-ok" class="btn-primary">Confirmar</button>
       </div>
@@ -380,7 +426,7 @@
         <button type="button" id="close-workout-modal-btn" class="btn-outline btn-sm">✕ Fechar</button>
       </div>
 
-      <div class="plan-context-bar" style="margin-bottom: 16px; padding: 14px;">
+      <div class="plan-context-bar">
         <div class="field-group" style="margin: 0;">
           <label for="plan-split-type">Divisão da Ficha</label>
           <select id="plan-split-type">
@@ -392,7 +438,7 @@
           </select>
         </div>
 
-        <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; align-items: center;">
+        <div class="plan-context-actions">
           <button type="button" id="cancel-workout-batch-btn" class="btn-outline btn-sm" style="display: none; height: 42px;">
             Cancelar
           </button>
@@ -488,7 +534,7 @@
           </select>
         </div>
 
-        <div class="span-2" style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+        <div class="span-2 modal-footer-actions">
           <button type="button" id="cancel-create-student-btn" class="btn-outline">Cancelar</button>
           <button type="submit" class="btn-primary">Cadastrar Aluno</button>
         </div>
@@ -551,7 +597,7 @@
           </div>
         </div>
 
-        <div class="span-2" style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+        <div class="span-2 modal-footer-actions">
           <button type="button" id="cancel-create-exercise-btn" class="btn-outline">Cancelar</button>
           <button type="submit" class="btn-primary">Salvar Aparelho</button>
         </div>
@@ -562,6 +608,6 @@
   <!-- Sub-bloco: Container Global de Toasts -->
   <div id="toast-container"></div>
 
-  <script type="module" src="./js/admin.js?v=23"></script>
+  <script type="module" src="./js/admin.js?v=24"></script>
 </body>
 </html>
