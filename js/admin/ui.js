@@ -1,6 +1,8 @@
 /* ==========================================================================
-   BLOCO: UTILITÁRIOS DE SEGURANÇA (ESCAPE HTML)
+   BLOCO: IMPORTAÇÕES E UTILITÁRIOS DE SEGURANÇA (ESCAPE HTML)
    ========================================================================== */
+import { supabase } from '../config.js';
+
 export function escapeHtml(str) {
   if (!str) return '';
   return String(str)
@@ -39,7 +41,42 @@ export function showToast(title, message, type = 'create') {
 }
 
 /* ==========================================================================
-   BLOCO: VALIDAÇÃO DE FORMULÁRIOS E MÁSCARAS (CPF / USUÁRIO / YOUTUBE)
+   BLOCO: MODAL DE CONFIRMAÇÃO GLOBAL
+   ========================================================================== */
+export function showConfirmDialog(title, message) {
+  return new Promise((resolve) => {
+    const modal = document.getElementById('confirm-modal');
+    const titleEl = document.getElementById('confirm-modal-title');
+    const msgEl = document.getElementById('confirm-modal-msg');
+    const okBtn = document.getElementById('confirm-modal-ok');
+    const cancelBtn = document.getElementById('confirm-modal-cancel');
+
+    if (!modal || !okBtn || !cancelBtn) {
+      resolve(window.confirm(message));
+      return;
+    }
+
+    if (titleEl) titleEl.textContent = title;
+    if (msgEl) msgEl.textContent = message;
+    modal.style.display = 'flex';
+
+    const cleanup = (result) => {
+      modal.style.display = 'none';
+      okBtn.removeEventListener('click', onOk);
+      cancelBtn.removeEventListener('click', onCancel);
+      resolve(result);
+    };
+
+    const onOk = () => cleanup(true);
+    const onCancel = () => cleanup(false);
+
+    okBtn.addEventListener('click', onOk);
+    cancelBtn.addEventListener('click', onCancel);
+  });
+}
+
+/* ==========================================================================
+   BLOCO: VALIDAÇÃO DE FORMULÁRIOS E MÁSCARAS (CPF / USUÁRIO / URL)
    ========================================================================== */
 export function setFieldError(inputId, errorElId, message) {
   const input = document.getElementById(inputId);
@@ -100,6 +137,16 @@ export function sanitizeUsername(raw) {
     .replace(/[^a-z0-9._-]/g, '');
 }
 
+export function isValidOptionalUrl(url) {
+  if (!url) return true;
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
 export function isValidYoutubeUrl(url) {
   if (!url) return true;
   try {
@@ -115,13 +162,60 @@ export function isValidYoutubeUrl(url) {
 /* ==========================================================================
    BLOCO: HISTÓRICO DE AUDITORIA PERSISTENTE (AÇÃO, DESCRIÇÃO, DATA, HORA E ADMIN)
    ========================================================================== */
+let currentAdminName = 'Administrador';
+let auditLogsCache = [];
+
+export function setCurrentAdminName(name) {
+  if (name && name.trim()) currentAdminName = name.trim();
+}
+
+export async function loadAuditLogsFromDB() {
+  const { data, error } = await supabase
+    .from('admin_audit_logs')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(40);
+
+  if (!error && data) {
+    auditLogsCache = data;
+    renderAuditLogs();
+  }
+}
+
+export async function initAuditLogUI() {
+  const toggleBtn = document.getElementById('audit-log-toggle');
+  const popover = document.getElementById('audit-log-popover');
+  const clearBtn = document.getElementById('audit-log-clear');
+
+  toggleBtn?.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    if (!popover) return;
+    const isOpening = popover.style.display === 'none';
+    popover.style.display = isOpening ? 'block' : 'none';
+    if (isOpening) await loadAuditLogsFromDB();
+  });
+
+  clearBtn?.addEventListener('click', async () => {
+    await supabase.from('admin_audit_logs').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+    auditLogsCache = [];
+    renderAuditLogs();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (popover && popover.style.display === 'block' && !popover.contains(e.target) && e.target !== toggleBtn) {
+      popover.style.display = 'none';
+    }
+  });
+
+  await loadAuditLogsFromDB();
+}
+
 export async function recordAuditLog({ actionType, where, what, before, after }) {
   const resolvedAction = actionType || (
     after === 'Removido' ? 'Remoção' :
     (!before || before === 'Não existia' || before === 'Não cadastrado' || before === 'Não constava' ? 'Adição' : 'Alteração')
   );
 
-  // Evita valores redundantes em Adição ou Remoção
   const cleanBefore = resolvedAction === 'Adição' ? null : (before || null);
   const cleanAfter = resolvedAction === 'Remoção' ? null : (after || null);
 
