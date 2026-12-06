@@ -14,17 +14,20 @@
 </head>
 <body style="visibility: hidden;">
 
-  <!-- ======================================================================
+ <!-- ======================================================================
        BLOCO: CABEÇALHO SUPERIOR (HEADER E HISTÓRICO ADMINISTRATIVO)
        ====================================================================== -->
   <header class="admin-header">
     <div class="admin-header-inner">
       <div class="admin-brand">
-        <h1>TECHGYM</h1>
-        <span>Painel do Instrutor</span>
+        <div class="brand-stack">
+          <span class="brand-main">TECHGYM</span>
+          <span class="brand-sub">ACADEMIA</span>
+        </div>
+        <span class="header-role-pill">Painel do Instrutor</span>
       </div>
 
-      <div class="header-actions" style="display:flex; align-items:center; gap:10px;">
+      <div class="header-actions">
         <div class="audit-dropdown-wrapper">
           <button type="button" id="audit-log-toggle" class="btn-outline btn-sm">
             Histórico <span class="badge badge-red" id="audit-log-count" style="margin-left:4px;">0</span>

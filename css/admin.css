@@ -1387,19 +1387,20 @@ tbody tr:last-child td {
 }
 
 /* ==========================================================================
-   BLOCO: GARANTIA DE ESTILO DO CABEÇALHO E LIMITAÇÃO DE IMAGENS
+   BLOCO: CABEÇALHO PROFISSIONAL, SIDEBAR LATERAL E REFINAMENTO VISUAL DO PAINEL
    ========================================================================== */
 .admin-header {
   background-color: #FFFFFF;
   border-bottom: 1px solid var(--border-light);
-  padding: 14px 24px;
+  padding: 12px 28px;
   position: sticky;
   top: 0;
   z-index: 100;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
 }
 
 .admin-header-inner {
-  max-width: 1380px;
+  max-width: 1440px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -1409,20 +1410,183 @@ tbody tr:last-child td {
 
 .admin-brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand-stack {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.brand-main {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: var(--red-techgym);
+  letter-spacing: -0.04em;
+}
+
+.brand-sub {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--black-matte);
+  letter-spacing: 0.24em;
+  margin-top: 3px;
+}
+
+.header-role-pill {
+  background-color: #F1F5F9;
+  color: var(--black-matte);
+  border: 1px solid #CBD5E1;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
   gap: 10px;
 }
 
-.admin-brand h1 {
-  font-size: 1.35rem;
-  font-weight: 900;
-  color: var(--red-techgym);
-  letter-spacing: -0.03em;
-  margin: 0;
+/* Estrutura Principal: Sidebar Fixa à Esquerda + Conteúdo */
+.admin-layout {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 28px;
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
 }
 
-.admin-brand span {
-  font-size: 0.85rem;
-  font-weight: 600;
+.sidebar {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  padding: 12px;
+  position: sticky;
+  top: 84px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.side-btn {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
   color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.side-btn:hover {
+  background-color: #F8FAFC;
+  color: var(--black-matte);
+}
+
+.side-btn.active {
+  background-color: var(--black-matte);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+/* Gráfico de Barras do Dashboard e Lista Dinâmica */
+.chart-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.chart-row-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--black-matte);
+  margin-bottom: 6px;
+}
+
+.chart-track {
+  width: 100%;
+  height: 10px;
+  background-color: #F1F5F9;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.chart-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--red-techgym), #B91C1C);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.pending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.pending-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background-color: #F8FAFC;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.pending-item:hover {
+  background-color: #FFFFFF;
+  border-color: #CBD5E1;
+}
+
+@media (max-width: 900px) {
+  .admin-layout {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .sidebar {
+    position: static;
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .side-btn {
+    white-space: nowrap;
+    text-align: center;
+  }
 }
